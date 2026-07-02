@@ -1,0 +1,1991 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Crossing Canada Summer 2026 Route Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIINfQkyTD6stPLjIYjQGrCN9N4lA2PEwXY="
+    crossorigin="">
+  <noscript><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></noscript>
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --panel: #fffaf2;
+      --map: #efe9dd;
+      --water: #cfe3ea;
+      --grid: #d9cdbc;
+      --ink: #25231f;
+      --muted: #6f6a60;
+      --line: #ded5c4;
+      --out: #1769d1;
+      --back: #d46a1f;
+      --ferry: #7d46d9;
+      --camp: #2f8a44;
+      --hotel: #277a9f;
+      --charge: #c89b16;
+      --activity: #b23b3b;
+      --home: #1f6f54;
+      --wildfire: #d73320;
+      --wildfire-watch: #a35b00;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(320px, 390px) 1fr;
+      height: 100vh;
+      min-height: 720px;
+    }
+
+    aside {
+      overflow: auto;
+      padding: 14px;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 9px;
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,.18);
+    }
+
+    .route-key {
+      height: 3px;
+      width: 17px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 5px;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,253,248,.9);
+      color: var(--ink);
+      min-height: 28px;
+      min-width: 42px;
+      padding: 0 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    button:hover { background: #f2eadb; }
+
+    .day {
+      margin: 0 0 9px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf8;
+      cursor: pointer;
+    }
+
+    .day:hover,
+    .day.active {
+      border-color: #ba9b64;
+      background: #fff5da;
+    }
+
+    .day.risk-alert {
+      border: 3px solid #e86f1c;
+      background: #fff4e8;
+    }
+
+    .day.risk-alert.active {
+      border-color: #c94d0d;
+      box-shadow: 0 0 0 2px rgba(232,111,28,.18);
+    }
+
+    .day.risk-watch {
+      border: 2px solid #d9a24d;
+      background: #fff9ee;
+    }
+
+    .day.risk-watch.active {
+      border-color: #b8791f;
+      box-shadow: 0 0 0 2px rgba(217,162,77,.16);
+    }
+
+    .day strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 14px;
+    }
+
+    .day p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.42;
+    }
+
+    .day-route {
+      display: block;
+      margin-bottom: 5px;
+      color: #39342d;
+      font-size: 12.5px;
+      line-height: 1.35;
+      font-weight: 650;
+    }
+
+    .day-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 7px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #eee4d3;
+      color: #4c453b;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .charge-line {
+      margin: 0 0 5px;
+      color: #665b47;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .charge-line a {
+      color: #665b47;
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(102,91,71,.45);
+    }
+
+    .weather-line {
+      margin: 0 0 5px;
+      color: #365f73;
+      font-size: 12px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .wildfire-line {
+      margin: 0 0 5px;
+      color: #8e261c;
+      font-size: 12px;
+      line-height: 1.35;
+      font-weight: 750;
+    }
+
+    .wildfire-line a {
+      color: #8e261c;
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(142,38,28,.45);
+    }
+
+    .map-link-line,
+    .sights-line {
+      margin: 0 0 5px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .map-link-line {
+      color: #5b4c2f;
+      font-weight: 700;
+    }
+
+    .map-link-line a {
+      color: #1769d1;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(23,105,209,.35);
+    }
+
+    .sights-line {
+      color: #6f4d1f;
+    }
+
+    .sights-line a {
+      color: #6f4d1f;
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(111,77,31,.45);
+    }
+
+    .lookout-icon {
+      position: relative;
+      display: inline-block;
+      width: 17px;
+      height: 12px;
+      margin-right: 5px;
+      vertical-align: -2px;
+    }
+
+    .lookout-icon::before,
+    .lookout-icon::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 7px;
+      height: 10px;
+      border-radius: 5px 5px 4px 4px;
+      background: #2f2a23;
+      box-shadow: inset 0 -2px 0 rgba(255,255,255,.16);
+    }
+
+    .lookout-icon::before { left: 0; }
+    .lookout-icon::after { right: 0; }
+
+    .lookout-icon i {
+      position: absolute;
+      left: 6px;
+      top: 4px;
+      width: 5px;
+      height: 4px;
+      border-radius: 3px;
+      background: #2f2a23;
+    }
+
+    .booking-line {
+      margin: 0 0 5px;
+      color: #2f6f3c;
+      font-size: 12px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .map-shell {
+      position: relative;
+      min-width: 0;
+      background: var(--map);
+      overflow: hidden;
+    }
+
+    .map-ui {
+      position: absolute;
+      z-index: 5;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .map-ui .legend,
+    .map-ui .controls {
+      pointer-events: auto;
+    }
+
+    .map-ui .legend {
+      max-width: min(620px, 62vw);
+      padding: 4px 0;
+    }
+
+    .location-status {
+      position: absolute;
+      z-index: 6;
+      left: 8px;
+      bottom: 8px;
+      max-width: min(560px, calc(100% - 16px));
+      display: none;
+      padding: 6px 9px;
+      border: 1px solid rgba(37,35,31,.16);
+      border-radius: 999px;
+      background: rgba(255,253,248,.94);
+      color: #2e4f62;
+      font-size: 12px;
+      line-height: 1.25;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+
+    #routeMap {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      background: var(--map);
+    }
+
+    #leafletMap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: none;
+      background: var(--map);
+    }
+
+    body.map-leaflet.leaflet-ready #leafletMap { display: block; }
+    body.map-leaflet.leaflet-ready #routeMap { display: none; }
+
+    .leaflet-container {
+      font: inherit;
+      background: var(--map);
+      overflow: hidden;
+      outline-offset: 1px;
+      touch-action: pan-x pan-y;
+    }
+
+    .leaflet-pane,
+    .leaflet-tile,
+    .leaflet-marker-icon,
+    .leaflet-marker-shadow,
+    .leaflet-tile-container,
+    .leaflet-pane > svg,
+    .leaflet-pane > canvas,
+    .leaflet-zoom-box,
+    .leaflet-image-layer,
+    .leaflet-layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    .leaflet-container img.leaflet-tile,
+    .leaflet-container .leaflet-marker-icon,
+    .leaflet-container .leaflet-marker-shadow {
+      max-width: none !important;
+      max-height: none !important;
+    }
+
+    .leaflet-tile {
+      width: 256px;
+      height: 256px;
+      user-select: none;
+      -webkit-user-drag: none;
+      visibility: hidden;
+    }
+
+    .leaflet-tile-loaded {
+      visibility: inherit;
+    }
+
+    .leaflet-map-pane,
+    .leaflet-marker-icon,
+    .leaflet-marker-shadow,
+    .leaflet-tile,
+    .leaflet-pane > svg path {
+      pointer-events: auto;
+    }
+
+    .leaflet-tile-pane { z-index: 200; }
+    .leaflet-overlay-pane { z-index: 400; }
+    .leaflet-shadow-pane { z-index: 500; }
+    .leaflet-marker-pane { z-index: 600; }
+    .leaflet-tooltip-pane { z-index: 650; }
+    .leaflet-popup-pane { z-index: 700; }
+
+    .leaflet-control {
+      position: relative;
+      z-index: 800;
+      pointer-events: auto;
+    }
+
+    .leaflet-top,
+    .leaflet-bottom {
+      position: absolute;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .leaflet-top { top: 0; }
+    .leaflet-right { right: 0; }
+    .leaflet-bottom { bottom: 0; }
+    .leaflet-left { left: 0; }
+
+    .leaflet-control-attribution {
+      font-size: 10px;
+    }
+
+    .leaf-marker {
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 2px 7px rgba(0,0,0,.32);
+    }
+
+    .leaf-marker.home { background: var(--home); }
+    .leaf-marker.camp { background: var(--camp); }
+    .leaf-marker.hotel { background: var(--hotel); }
+    .leaf-marker.ferry { background: var(--ferry); }
+    .leaf-marker.activity { background: var(--activity); }
+    .leaf-marker.wildfire {
+      background: var(--wildfire);
+      color: #fff7e8;
+    }
+    .leaf-marker.wildfire.watch {
+      background: var(--wildfire-watch);
+    }
+    .leaf-marker.charge {
+      width: 18px;
+      height: 18px;
+      border-width: 2px;
+      background: var(--charge);
+      color: #201b08;
+      font-size: 10px;
+    }
+
+    .leaf-marker.active {
+      border-color: #fff7c7;
+      box-shadow: 0 0 0 4px rgba(255,247,199,.75), 0 2px 8px rgba(0,0,0,.32);
+    }
+
+    .leaf-model-y {
+      width: 42px;
+      height: 28px;
+      position: relative;
+      filter: drop-shadow(0 2px 5px rgba(0,0,0,.35));
+    }
+
+    .leaf-model-y.active,
+    .leaf-model-y.tracking {
+      filter: drop-shadow(0 0 7px rgba(23,105,209,.85)) drop-shadow(0 2px 5px rgba(0,0,0,.35));
+    }
+
+    .leaf-model-y::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      top: 7px;
+      height: 15px;
+      border: 2px solid #fff;
+      border-radius: 15px 15px 7px 7px;
+      background: #171717;
+    }
+
+    .leaf-model-y::after {
+      content: "";
+      position: absolute;
+      left: 13px;
+      top: 5px;
+      width: 16px;
+      height: 9px;
+      border-radius: 10px 10px 2px 2px;
+      background: #dbe7f0;
+      opacity: .9;
+    }
+
+    .route {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 5.5;
+      filter: drop-shadow(0 1px 1px rgba(255,255,255,.85));
+    }
+
+    .outbound { stroke: var(--out); }
+    .inbound { stroke: var(--back); }
+    .ferry-line {
+      stroke: var(--ferry);
+      stroke-dasharray: 12 10;
+    }
+
+    .grid-line { stroke: var(--grid); stroke-width: 1; }
+    .grid-label { fill: #8b8376; font-size: 13px; }
+
+    .marker { cursor: pointer; }
+    .marker circle {
+      stroke: #fff;
+      stroke-width: 3;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,.28));
+    }
+
+    .marker text {
+      fill: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      dominant-baseline: middle;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    .marker.charge text { fill: #201b08; font-size: 12px; }
+    .marker.home circle { fill: var(--home); }
+    .marker.camp circle { fill: var(--camp); }
+    .marker.hotel circle { fill: var(--hotel); }
+    .marker.charge circle { fill: var(--charge); }
+    .marker.ferry circle { fill: var(--ferry); }
+    .marker.activity circle { fill: var(--activity); }
+    .marker.wildfire circle { fill: var(--wildfire); }
+    .marker.wildfire.watch circle { fill: var(--wildfire-watch); }
+    .marker.active circle {
+      stroke: #fff7c7;
+      stroke-width: 6;
+    }
+
+    .model-y-marker {
+      cursor: pointer;
+      filter: drop-shadow(0 2px 5px rgba(0,0,0,.3));
+    }
+
+    .model-y-marker .car-body {
+      fill: #171717;
+      stroke: #fff;
+      stroke-width: 1.7;
+    }
+
+    .model-y-marker .car-window {
+      fill: #dbe7f0;
+      opacity: .9;
+    }
+
+    .model-y-marker .car-wheel {
+      fill: #fff;
+    }
+
+    .label-box rect {
+      fill: #fffdf8;
+      stroke: #d8c9b5;
+      stroke-width: 1;
+      rx: 6;
+    }
+
+    .label-box text {
+      fill: #2c2821;
+      font-size: 13px;
+      dominant-baseline: hanging;
+    }
+
+    @media (max-width: 900px) {
+      body { overflow: hidden; }
+
+      .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: 33dvh minmax(0, 1fr);
+        height: 100dvh;
+        min-height: 100dvh;
+      }
+
+      aside {
+        order: 2;
+        border-right: 0;
+        border-top: 1px solid var(--line);
+        overflow: hidden;
+        min-height: 0;
+        padding: 10px 0 12px;
+      }
+
+      .map-shell { order: 1; }
+      .map-ui {
+        top: 6px;
+        left: 7px;
+        right: 7px;
+        gap: 6px;
+      }
+      .map-ui .legend {
+        max-width: calc(100% - 188px);
+        gap: 4px 7px;
+        font-size: 10px;
+      }
+      .location-status {
+        left: 7px;
+        right: 7px;
+        bottom: 7px;
+        max-width: none;
+        border-radius: 8px;
+        font-size: 11px;
+      }
+      .legend span:nth-child(n+6) { display: none; }
+      .controls { flex-shrink: 0; }
+      button {
+        min-width: 34px;
+        min-height: 26px;
+        padding: 0 7px;
+        font-size: 11px;
+      }
+      .grid-label,
+      .label-box { display: none; }
+      .route { stroke-width: 4.5; }
+      .marker circle { stroke-width: 2; }
+      .leaf-marker {
+        width: 23px;
+        height: 23px;
+        border-width: 2px;
+        font-size: 11px;
+      }
+      .leaf-marker.charge {
+        width: 16px;
+        height: 16px;
+        font-size: 9px;
+      }
+      #dayList {
+        height: 100%;
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 0 14px 10px;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 14px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .day {
+        flex: 0 0 min(88vw, 430px);
+        height: 100%;
+        margin: 0;
+        overflow-y: auto;
+        scroll-snap-align: center;
+      }
+      .day strong { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside>
+      <div id="dayList"></div>
+    </aside>
+
+    <section class="map-shell">
+      <div class="map-ui">
+      <div class="legend">
+        <span><i class="route-key" style="background: var(--out)"></i>去程</span>
+        <span><i class="route-key" style="background: var(--back)"></i>返程</span>
+        <span><i class="route-key" style="background: var(--ferry)"></i>渡轮</span>
+        <span><i class="swatch" style="background: var(--camp)"></i>已核验/已预订带电营地</span>
+        <span><i class="swatch" style="background: var(--hotel)"></i>私营RV/KOA/酒店</span>
+        <span><i class="swatch" style="background: var(--charge)"></i>充电锚点</span>
+        <span><i class="swatch" style="background: var(--wildfire)"></i>山火监控</span>
+        <span><i class="swatch" style="background: var(--activity)"></i>徒步/赶海</span>
+        <span><i class="swatch" style="background: var(--home)"></i>起终点</span>
+      </div>
+
+      <div class="controls" aria-label="地图控制">
+        <button type="button" data-action="reset">全图</button>
+        <button type="button" data-action="locate" onclick="window.crossingStartVehicleTracking && window.crossingStartVehicleTracking(event)">定位</button>
+        <button type="button" data-action="toggle-chargers">充电</button>
+        <button type="button" data-action="toggle-wildfires">山火</button>
+        <button type="button" data-action="toggle-map">底图</button>
+      </div>
+      </div>
+      <div id="locationStatus" class="location-status" aria-live="polite"></div>
+      <div id="leafletMap" aria-label="多伦多到温哥华岛往返路线实际地图"></div>
+      <svg id="routeMap" viewBox="0 0 1200 760" role="img" aria-label="多伦多到温哥华岛往返路线地图">
+        <defs>
+          <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L8,3 z" fill="#1769d1"></path>
+          </marker>
+          <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L8,3 z" fill="#d46a1f"></path>
+          </marker>
+        </defs>
+        <g id="viewportLayer"></g>
+      </svg>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""></script>
+  <script>
+    const bounds = { lonMin: -127.5, lonMax: -78.0, latMin: 42.0, latMax: 54.5 };
+    const viewDefault = { x: 0, y: 0, w: 1200, h: 760 };
+    let view = { ...viewDefault };
+    let chargersVisible = true;
+    let wildfiresVisible = true;
+
+    const outbound = [
+      [43.6532, -79.3832], [46.4917, -80.9930], [46.5219, -84.3461],
+      [46.9700, -84.7000], [47.9925, -84.7740], [48.7553, -86.3447],
+      [48.3620, -88.8000], [48.3809, -89.2477], [49.7670, -94.4890],
+      [49.8951, -97.1384], [49.8485, -99.9501], [50.4452, -104.6189],
+      [50.2851, -107.7972], [50.0405, -110.6765], [49.6562, -110.2922],
+      [50.0405, -110.6765], [51.0447, -114.0719], [51.1784, -115.5708],
+      [51.2990, -116.9680], [50.9981, -118.1957], [50.6745, -120.3273],
+      [50.1120, -120.7940], [49.3800, -121.4410], [49.2827, -123.1207],
+      [49.0070, -123.1300],
+      [48.6890, -123.4100], [48.4610, -123.5580], [49.2339, -124.8055],
+      [49.1530, -125.9060]
+    ];
+
+    const inbound = [
+      [49.1530, -125.9060], [49.2339, -124.8055], [49.1910, -123.9550],
+      [49.3760, -123.2720], [49.7016, -123.1558], [50.1170, -122.9540],
+      [50.6745, -120.3273], [51.2960, -120.1080], [52.8490, -118.5860],
+      [52.8737, -118.0814], [53.5461, -113.4938], [53.2780, -110.0050],
+      [52.7575, -108.2860], [52.1579, -106.6702], [51.2139, -102.4628],
+      [49.8485, -99.9501], [49.8951, -97.1384], [49.7670, -94.4890],
+      [49.7833, -92.8370], [48.3809, -89.2477], [48.7730, -86.6070],
+      [47.9925, -84.7740], [46.5219, -84.3461], [46.1879, -82.9580],
+      [46.2578, -81.7690], [45.9230, -82.2630], [45.5560, -82.0070],
+      [44.9867, -81.2540], [44.3894, -80.5340], [44.3894, -79.6903],
+      [43.6532, -79.3832]
+    ];
+
+    const ferries = [
+      { name: "Tsawwassen → Swartz Bay", dayId:"d7", coords: [[49.0070, -123.1300], [48.6890, -123.4100]], note: "BC Ferries 已预订：Booking reference hidden；7月3日 10:00 Vancouver (Tsawwassen) → Victoria (Swartz Bay)，11:35 到；check-in 30-60 分钟前。" },
+      { name: "Departure Bay → Horseshoe Bay", dayId:"d10", coords: [[49.1910, -123.9550], [49.3760, -123.2720]], note: "BC Ferries 已预订：Booking reference hidden；7月6日 13:20 Nanaimo (Departure Bay) → Vancouver (Horseshoe Bay)，15:02 到；check-in 30-120 分钟前。" },
+      { name: "South Baymouth → Tobermory", dayId:"d17", coords: [[45.5560, -82.0070], [44.9867, -81.2540]], note: "MS Chi-Cheemaun 已预订：Order ID hidden；7月13日 South Baymouth → Tobermory，按当前行程以 11:00 航班规划，10:00 前到 terminal check-in（以确认邮件为准）。" }
+    ];
+
+    const roadRouteSegments = [
+      { id:"out-mainland", color:"#1769d1", coords: outbound.slice(0, 25) },
+      { id:"out-island", color:"#1769d1", coords: outbound.slice(25) },
+      { id:"back-island", color:"#d46a1f", coords: inbound.slice(0, 3) },
+      { id:"back-mainland", color:"#d46a1f", coords: inbound.slice(3, 27) },
+      { id:"back-ontario", color:"#d46a1f", coords: inbound.slice(27) }
+    ];
+
+    const weatherFallback = "📅 超出14天预报 · 🌧️待更新";
+    const wildfireStatusUpdated = "2026-07-02 02:25 EDT 官方复核";
+
+    const days = [
+      { id:"d0", day:"6/26", route:"Toronto → Pancake Bay / Sault Ste. Marie", name:"Pancake Bay Provincial Park / Sault Ste. Marie", type:"camp", pos:[46.9700,-84.7000], distance:"约700 km", drive:"约8-8.5小时", charging:"Sudbury Supercharger；Sault Ste. Marie Supercharger", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"站点信息：17m x 17m，Outlet 30m，邻近 privy / water tap；平均隐私，AM partial shade。", weather:weatherFallback, label:"6/26 Pancake Bay", offset:[-48,32] },
+      { id:"d1", day:"6/27", route:"Pancake Bay / Sault → Sleeping Giant / Thunder Bay", name:"Sleeping Giant Provincial Park / Thunder Bay", type:"camp", pos:[48.3620,-88.8000], distance:"约650-700 km", drive:"约7.5-8.5小时", charging:"Wawa Supercharger；Marathon / Terrace Bay 快充；Thunder Bay Supercharger", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"站点信息：7m x 12m，Outlet 10m，邻近 water tap；隐私较弱但质量 Good。", weather:weatherFallback, label:"6/27 Sleeping Giant", offset:[16,26] },
+      { id:"d2", day:"6/28", route:"Thunder Bay → Winnipeg", name:"Comfort Inn South / Winnipeg", type:"hotel", pos:[49.7920,-97.1580], distance:"约700 km", drive:"约7.5-8小时", charging:"Dryden 快充；Kenora Supercharger；Winnipeg Supercharger；酒店未显示专属 EV charging", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"长途穿越日的酒店恢复点：洗澡、洗衣、补给、早睡。第二天是 Winnipeg 到 Cypress Hills / Elkwater 的超长草原日，建议今晚把衣物、食物和车内睡眠用品整理好。", weather:weatherFallback, label:"6/28 Comfort Inn", offset:[-48,38] },
+      { id:"d3", day:"6/29", route:"Winnipeg → Medicine Hat → Cypress Hills / Elkwater", name:"Cypress Hills Provincial Park / Elkwater", type:"camp", pos:[49.6562,-110.2922], distance:"约920-970 km", drive:"约9.5-10.5小时", charging:"Brandon Supercharger；Regina Supercharger；Swift Current Supercharger；Medicine Hat Supercharger；Elkwater D-41 有 30/15A 电 + 水", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"这是长途草原日后的带电营地落脚点；Cypress Hills / Elkwater 在 Medicine Hat 东南约 65 km，会增加约50-60分钟绕行。建议当天在 Medicine Hat Supercharger 补足后再进营地，晚上不再安排额外活动。Check-in 4:00 pm，check-out 2:00 pm；站点 48ft x 16ft，max equipment 30ft，restroom / shower / playground within 200m。", weather:weatherFallback, label:"6/29 Cypress Hills", offset:[-88,32] },
+      { id:"d4", day:"6/30", route:"Cypress Hills / Elkwater → Bow River / Canmore", name:"Bow River Campground / Bow Valley Provincial Park", type:"camp", pos:[51.0606,-115.3179], distance:"约500-550 km", drive:"约5-6小时", charging:"Medicine Hat Supercharger；Calgary Supercharger；Canmore Supercharger；Bow River Site 11 有 30A 电 + 水", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"这是比 Calgary 酒店更好的落基山入口营地，Bow River Campground 位于 Canmore 以东约 5 km。提醒：Bow Valley / Kananaskis 停车需要另买 Kananaskis Conservation Pass，购买链接：https://www.alberta.ca/kananaskis-conservation-pass 。从 Elkwater 出发要先回到 Hwy 1；建议在 Medicine Hat 或 Calgary/Canmore 补电。已核验：Parks Canada Banff 同晚无合适 Small Tent / Van 位。", weather:weatherFallback, label:"6/30 Bow River", offset:[-76,-56] },
+      { id:"d5", day:"7/1", route:"Bow River / Canmore → Golden Skybridge → Revelstoke / Giant Cedars → Kamloops / Columbia Lookout", name:"Quality Inn Kamloops", type:"hotel", pos:[50.6518,-120.3719], distance:"约500-540 km", drive:"约6.5-7小时驾驶；含景点约8-9.5小时", charging:"Canmore Supercharger；Golden Supercharger；Revelstoke Supercharger；Kamloops Supercharger；酒店显示 free self parking，未显示专属 EV charging", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"Canada Day 特别安排：上午从 Bow River / Canmore 出发，先到 Golden Skybridge（加拿大最高悬索桥，适合孩子，建议预留1.5-2小时）。之后在 Revelstoke 补电/午餐；如果时间和体力还够，可顺路走 Giant Cedars Boardwalk（Mount Revelstoke National Park，低海拔古 cedar/hemlock 木栈道短线）。抵达 Kamloops 后，把 Columbia Lookout 作为酒店 check-in 前后 15-20 分钟的城市/河谷观景短停。若天气差或大家疲惫，优先保留 Golden Skybridge，其他观景/步道可跳过。", weather:weatherFallback, label:"7/1 Quality Inn", offset:[18,32] },
+      { id:"d6", day:"7/2", route:"Quality Inn Kamloops → Steveston / Richmond", name:"Steveston Waterfront Hotel", type:"hotel", pos:[49.1250,-123.1830], distance:"约390-430 km", drive:"约4.5-5小时", charging:"Merritt / Hope 快充；Surrey / Richmond / Vancouver Supercharger；酒店未显示专属 EV charging，建议抵达 Richmond 前后补足", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"酒店来信提醒：入住前需通过 stevestonwaterfronthotel.com 的 secure Guest Portal 完成简短 security screening / verification；完成后可获取 digital key、个性化 check-in 信息和 Steveston guide。邮件显示 Number of guests: 1，建议确认是否需要把两个孩子也加到入住人数里。从 Quality Inn Kamloops 出发去 Steveston / Richmond，第二天开车到 Tsawwassen ferry terminal 约半小时。7/3 的 BC Ferries 是 10:00 出发，需提前 30-60 分钟 check-in；建议 8:30 左右离开 Steveston 酒店，9:00 前到码头。已核验：BC Parks Porteau Cove 7/2-7/3 无合适营位。", weather:weatherFallback, label:"7/2 Steveston hotel", offset:[18,-42] },
+      { id:"d7", day:"7/3", route:"Steveston / Richmond → Tsawwassen ferry → Victoria / Pedder Bay", name:"Pedder Bay RV Resort / Victoria-Sooke", type:"camp", pos:[48.3360,-123.5480], distance:"约110-150 km + 渡轮", drive:"约2.5-3小时驾驶；全程约4-5小时含上船", charging:"Steveston / Richmond 出发前保持高电量；Victoria / Langford Supercharger；Pedder Bay Standard 63 有 30A 电", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"从 Steveston Waterfront Hotel 开车到 Tsawwassen ferry terminal 约半小时；建议 8:30 左右离店，9:00 前到码头。Pedder Bay 地址：925 Pedder Bay Drive, Metchosin, BC。下船后可短停 Goldstream PP 看瀑布/古树；下午优先 East Sooke Regional Park Aylard Farm 海岸短线，或在 Pedder Bay marina 看海、整理装备、准备第二天赶海。", weather:weatherFallback, label:"7/3 Pedder Bay", offset:[12,38] },
+      { id:"d8", day:"7/4", route:"Pedder Bay / Sooke → Botanical Beach → Pedder Bay", name:"Juan de Fuca / Botanical Beach day", type:"camp", pos:[48.3740,-123.7276], distance:"约220-260 km", drive:"约4-5小时", charging:"Victoria / Langford Supercharger；Sooke/Port Renfrew 慎用低电量；晚上回 Pedder Bay Standard 63 用 30A 慢补", note:"住宿继续使用 Pedder Bay Standard 63（已预订 7/3-7/5 两晚）。核心活动日：Botanical Beach / Botany Bay 赶海，务必按 Port Renfrew 低潮前后 1-2 小时抵达；只观察 tide pools，不能采集或触碰海洋生物。顺路可看 French Beach / China Beach / Mystic Beach，体力够可走 Juan de Fuca Marine Trail 短段；天气差或孩子想玩水时改 Sooke Potholes。", weather:weatherFallback, label:"7/4 Botanical Beach", offset:[-116,-42] },
+      { id:"d9", day:"7/5", route:"Pedder Bay / Sooke → Pacific Rim / Tofino-Ucluelet", name:"Ucluelet Campground / Pacific Rim", type:"hotel", pos:[49.1530,-125.9060], distance:"约300-340 km", drive:"约4.5-5.5小时", charging:"Victoria / Nanaimo Supercharger；Port Alberni fast charger；Ucluelet/Tofino 目的地补电", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"私营营地兜底成功：260 Seaplane Base Road, Ucluelet。顺路景点：去 Ucluelet 路上可停 MacMillan PP / Cathedral Grove 看巨型古树，Port Alberni 补电和补给；抵达后走 Wild Pacific Trail - Lighthouse Loop，傍晚看海岸线。Pacific Rim 核心保留 Long Beach / Rainforest Trail。", weather:weatherFallback, label:"7/5 Ucluelet", offset:[-122,-62] },
+      { id:"d10", day:"7/6", route:"Tofino / Ucluelet → Nanaimo ferry → Whistler Village", name:"Pinnacle Hotel Whistler Village", type:"hotel", pos:[50.1157,-122.9573], distance:"约330-370 km + 渡轮", drive:"约5.5-6.5小时驾驶；全程约7-8小时含上船", charging:"Port Alberni fast charger；Nanaimo Supercharger；Squamish / Whistler Supercharger；酒店未显示专属 EV charging，抵达前在 Squamish / Whistler 补足", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"早上如时间允许，补 Pacific Rim：Long Beach、Rainforest Trail A/B 或 Ucluelet Wild Pacific Trail 未走完的短段；建议最晚上午离开 Ucluelet，预留 Port Alberni / Nanaimo 补电和 13:20 渡轮 check-in。抵达 Horseshoe Bay 后走 Sea-to-Sky 到 Whistler，晚上住 Pinnacle Hotel Whistler Village。Riverside 30A 位实际提示 No available Site remaining；Klahanie RV/Van Lifer 无位；Whistler RV Park 仅剩无电小帐篷位。", weather:weatherFallback, label:"7/6 Pinnacle hotel", offset:[20,-48] },
+      { id:"d11", day:"7/7", route:"Whistler / Squamish → Kamloops → Jasper", name:"Whistlers Campground / Jasper National Park", type:"camp", pos:[52.8520,-118.0830], distance:"约780-820 km", drive:"约9-10小时", charging:"Whistler / Squamish Supercharger；Kamloops Supercharger；Valemount 快充；Jasper / Hinton 快充", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"站点信息：Location 27；3 people - 1 Adult, 2 Youth；非电，但有中等遮阴和中等隐私；洗手间、淋浴、水龙头、厨房 shelter 均在 100m 内。Parks Canada 提醒 Whistlers/Wapiti 受 2024 wildfire 影响，遮阴减少，建议带可固定遮阳棚。", weather:weatherFallback, label:"7/7 Whistlers/Jasper", offset:[10,-58] },
+      { id:"d12", day:"7/8", route:"Jasper / Mount Robson → Edmonton", name:"Argyll Plaza Hotel / Edmonton", type:"hotel", pos:[53.5020,-113.4910], distance:"约360-410 km", drive:"约4-4.5小时", charging:"Jasper / Hinton 快充；Edmonton Supercharger；酒店显示 free self parking，未显示专属 EV charging", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"上午可短看 Jasper / Athabasca Falls，下午去 Edmonton 酒店修整。这晚有 kitchenette，适合整理食物和补给；建议抵达 Edmonton 前后在 Supercharger 补足，第二天去 Pike Lake / Saskatoon 更从容。", weather:weatherFallback, label:"7/8 Argyll Plaza", offset:[16,-48] },
+      { id:"d13", day:"7/9", route:"Edmonton → Saskatoon / Pike Lake", name:"Pike Lake Provincial Park / Saskatoon", type:"camp", pos:[52.1579,-106.6702], distance:"约520-560 km", drive:"约5.5-6小时", charging:"Vegreville / Lloydminster 快充；North Battleford Supercharger；Saskatoon Supercharger", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"站点信息：Private，Partial shade，gravel；site 28ft x 55ft，tent pad 20ft x 50ft；最多6人/2车；允许 Single Tent 和 Van/Truck Camper；邻近 beach / service centre / washroom / wood pile。若下午抵达 Saskatoon 还早，可先去 University of Saskatchewan Museum of Natural Sciences 看化石、岩石、矿物和自然史展品，再进 Pike Lake 营地。", weather:weatherFallback, label:"7/9 Pike Lake", offset:[16,-46] },
+      { id:"d14", day:"7/10", route:"Saskatoon → Winnipeg", name:"Humphry Inn & Suites / Downtown Winnipeg", type:"hotel", pos:[49.8948,-97.1366], distance:"约780 km；若绕 Reed Lake 约1,000+ km", drive:"约8-8.5小时；Reed Lake 绕路约10-11小时", charging:"Saskatoon Supercharger；Yorkton 快充；Brandon Supercharger；Winnipeg Supercharger；酒店未显示专属 EV charging", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"7/10 酒店改为 Winnipeg downtown 的 Humphry Inn & Suites，作为回程大平原段的洗衣和休息点。若想补上今天错过的 Reed Lake Viewing Tower / Reed Lake Scenic View，可把 7/10 改走 Saskatoon → Moose Jaw / Morse → Reed Lake → Winnipeg；这是明显绕路版本，适合早出发、天气好、大家体力够时执行。若当天已经累，仍建议走 Yorkton / Brandon 的原线。", weather:weatherFallback, label:"7/10 Humphry Inn", offset:[22,-4] },
+      { id:"d15", day:"7/11", route:"Winnipeg → Neys / Marathon", name:"Neys Provincial Park / Marathon", type:"camp", pos:[48.7730,-86.6070], distance:"约980-1,030 km", drive:"约10.5-11.5小时", charging:"Kenora Supercharger；Dryden 快充；Thunder Bay Supercharger；Marathon / Terrace Bay 快充", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"站点信息：19m x 14m，Outlet 12m，邻近 beach；full sun，corner site，隐私较弱但质量 Good。", weather:weatherFallback, label:"7/11 Neys/Marathon", offset:[18,-36] },
+      { id:"d16", day:"7/12", route:"Neys / Marathon → Buckhorn Motel / South Baymouth", name:"Buckhorn Motel / South Baymouth", type:"hotel", pos:[45.5745,-82.0143], distance:"约700-760 km", drive:"约8.5-9.5小时", charging:"Wawa Supercharger；Sault Ste. Marie Supercharger；Blind River / Espanola 快充；Little Current 目的地补电；South Baymouth 前保持足够电量", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"地址：21076 ON-6, South Baymouth。Check-in 3:30 PM，check-out 10:30 AM。确认页显示可在抵达前 24 小时免费取消（除非为不可取消折扣价）。这晚选酒店是为了 7/13 早上稳稳赶 Chi-Cheemaun；酒店描述约 5 分钟到 ferry。", weather:weatherFallback, label:"7/12 Buckhorn", offset:[-122,22] },
+      { id:"d17", day:"7/13", route:"South Baymouth → Chi-Cheemaun ferry → Tobermory → Toronto", name:"Chi-Cheemaun ferry / Tobermory / Toronto", type:"home", pos:[43.6532,-79.3832], distance:"约300-340 km + 渡轮", drive:"约4.5-5小时驾驶；全程约7-8小时含check-in和船程", charging:"South Baymouth 出发前保持高电量；Owen Sound / Barrie / Innisfil Supercharger", booking:"已安排，确认号与订单细节已隐藏（私人版本保留）", note:"已预订轮渡。建议仍按 10:00 前到 South Baymouth terminal check-in；船程约1小时45分，抵达后沿 Bruce Peninsula 回 Toronto。", weather:weatherFallback, label:"7/13 Ferry + Toronto", offset:[-118,-54] }
+    ];
+
+    const dayExtras = {
+      d0: {
+        mapQuery: "Pancake Bay Provincial Park Ontario",
+        sights: "沿途景点：French River Visitor Centre；Sudbury Big Nickel；Lake Superior Provincial Park / Agawa Bay 一线湖景；Pancake Bay 沙滩日落"
+      },
+      d1: {
+        mapQuery: "Sleeping Giant Provincial Park Marie Louise Lake Campground Ontario",
+        sights: "沿途景点：Lake Superior 北岸公路；Wawa Goose；Neys / Marathon 湖岸短停；Terry Fox Scenic Lookout；Sleeping Giant Sea Lion Trail"
+      },
+      d2: {
+        mapQuery: "Comfort Inn South Winnipeg Manitoba",
+        sights: "沿途景点：Kakabeka Falls；Dryden / Kenora 湖区；Husky the Muskie；Manitoba welcome sign；The Forks Winnipeg"
+      },
+      d3: {
+        mapQuery: "Cypress Hills Provincial Park Elkwater Loop D Alberta",
+        sights: "沿途景点：Brandon / Moose Jaw 草原补给；Regina Wascana Lake；Moose Jaw Mac the Moose；Swift Current 草原日落；Medicine Hat Saamis Tepee；Elkwater Lake / Cypress Hills"
+      },
+      d4: {
+        mapQuery: "Bow River Campground Bow Valley Provincial Park Alberta",
+        sights: "沿途景点：Brooks / Dinosaur country 远眺草原；Calgary skyline；Canmore Three Sisters viewpoint；Bow River 河谷营地"
+      },
+      d5: {
+        mapQuery: "Quality Inn Kamloops British Columbia",
+        sights: "沿途景点：Golden Skybridge；Columbia River valley；Revelstoke / Giant Cedars Boardwalk；Kamloops Columbia Lookout"
+      },
+      d6: {
+        mapQuery: "Steveston Waterfront Hotel Richmond BC",
+        sights: "沿途景点：Coquihalla summit；Hope slide viewpoint；Bridal Veil Falls；Steveston Village / Fisherman's Wharf"
+      },
+      d7: {
+        mapQuery: "Pedder Bay RV Resort and Marina Metchosin BC",
+        sights: "沿途景点：Tsawwassen ferry deck；Gulf Islands 海景；Swartz Bay；Goldstream Provincial Park；East Sooke Aylard Farm 海岸"
+      },
+      d8: {
+        mapQuery: "Pedder Bay RV Resort and Marina Metchosin BC",
+        mapLabel: "Pedder Bay RV Resort / Victoria-Sooke",
+        sights: "沿途景点：Sooke Potholes；French Beach；China Beach；Mystic Beach trailhead；Botanical Beach tide pools / Botany Bay"
+      },
+      d9: {
+        mapQuery: "Ucluelet Campground Ucluelet BC",
+        sights: "沿途景点：Malahat / Nanaimo corridor；MacMillan Provincial Park / Cathedral Grove；Port Alberni；Long Beach；Wild Pacific Trail Lighthouse Loop"
+      },
+      d10: {
+        mapQuery: "Pinnacle Hotel Whistler Village Whistler BC",
+        sights: "沿途景点：Pacific Rim Rainforest Trail；Departure Bay ferry；Horseshoe Bay；Sea to Sky Highway；Shannon Falls；Tantalus Lookout；Whistler Village"
+      },
+      d11: {
+        mapQuery: "Whistlers Campground Jasper National Park",
+        sights: "沿途景点：Duffey Lake Road；Seton Lake Lookout；Kamloops / North Thompson valley；Mount Robson viewpoint；Jasper townsite"
+      },
+      d12: {
+        mapQuery: "Argyll Plaza Hotel Edmonton Alberta",
+        sights: "沿途景点：Athabasca Falls；Jasper / Hinton mountain views；Miette area viewpoint；Edmonton river valley"
+      },
+      d13: {
+        mapQuery: "Pike Lake Provincial Park Saskatchewan Site 14",
+        sights: "沿途景点：Ukrainian Cultural Heritage Village / Vegreville Pysanka；Lloydminster border marker；North Battleford；University of Saskatchewan Museum of Natural Sciences（化石/岩石/矿物）；Saskatoon river valley"
+      },
+      d14: {
+        mapQuery: "Humphry Inn & Suites Winnipeg Downtown 260 Main Street Winnipeg Manitoba",
+        mapLabel: "Humphry Inn & Suites Winnipeg Downtown",
+        sights: "沿途景点：Saskatoon bridges；University of Saskatchewan Museum of Natural Sciences（早上可选）；Reed Lake Viewing Tower / Reed Lake Scenic View（绕路可选）；Yorkton / Riding Mountain 可选绕路；Brandon；Portage la Prairie；Winnipeg The Forks"
+      },
+      d15: {
+        mapQuery: "Neys Provincial Park Ontario",
+        sights: "沿途景点：Kenora / Lake of the Woods；Dryden；Kakabeka Falls；Terry Fox Scenic Lookout；Lake Superior 北岸日落"
+      },
+      d16: {
+        mapQuery: "Buckhorn Motel South Baymouth Ontario",
+        sights: "沿途景点：Wawa Goose；Lake Superior Provincial Park lookout；Sault Ste. Marie waterfront；Little Current swing bridge；Providence Bay Beach"
+      },
+      d17: {
+        mapQuery: "Toronto Ontario",
+        sights: "沿途景点：Chi-Cheemaun ferry deck；Tobermory harbour；Bruce Peninsula / Georgian Bay lookout；Owen Sound；回到 GTA"
+      }
+    };
+
+    const weatherForecasts = {
+      d0: {
+        weather: "📅 过往日期 · 待更新"
+      },
+      d1: {
+        weather: "📅 过往日期 · 待更新"
+      },
+      d2: {
+        weather: "📅 过往日期 · 待更新"
+      },
+      d3: {
+        weather: "📅 过往日期 · 待更新"
+      },
+      d4: {
+        weather: "📅 过往日期 · 待更新"
+      },
+      d5: {
+        weather: "🌤️ 25°/13° · 晴转阵雨"
+      },
+      d6: {
+        weather: "🌤️ 19°/14° · 午后转晴 · 夜阵雨"
+      },
+      d7: {
+        weather: "🌤️ 22°/13° · 晴间多云"
+      },
+      d8: {
+        weather: "☀️ 22°/12° · 晴"
+      },
+      d9: {
+        weather: "🌤️ 16°/12° · 晴转阵雨"
+      },
+      d10: {
+        weather: "☀️ 24°/12° · 晴"
+      },
+      d11: {
+        weather: "☀️ 25°/11° · 晴转多云"
+      },
+      d12: {
+        weather: "🌦️ 23°/14° · 阵雨"
+      },
+      d13: {
+        weather: "🌦️ 24°/15° · 阵雨"
+      },
+      d14: {
+        weather: "🌦️ 27°/19° · 午后阵雨"
+      },
+      d15: {
+        weather: "📅 超出14天预报 · 🌧️待更新"
+      },
+      d16: {
+        weather: "🌦️ 24°/18° · 阵雨"
+      },
+      d17: {
+        weather: "🌦️ 27°/20° · 阵雨"
+      }
+    };
+
+    const wildfireDayStatus = {
+      d0: { wildfireStatus:"Clear", wildfireSeverity:"clear", wildfireSummary:"当前复核未见南安省出发行程的延续性山火封路或疏散。", wildfireSources:[{ label:"Ontario Forest Fires", url:"https://www.ontario.ca/page/forest-fires" }, { label:"CIFFC", url:"https://ciffc.ca/situation-reports" }, { label:"AQHI Toronto", url:"https://weather.gc.ca/airquality/pages/index_e.html" }] },
+      d1: { wildfireStatus:"Clear", wildfireSeverity:"clear", wildfireSummary:"当前复核未确认 Lake Superior 北岸 / Hwy 17 的官方疏散或山火封路。", wildfireSources:[{ label:"Ontario Forest Fires", url:"https://www.ontario.ca/page/forest-fires" }, { label:"CIFFC", url:"https://ciffc.ca/situation-reports" }] },
+      d2: { wildfireStatus:"Clear", wildfireSeverity:"clear", wildfireSummary:"Winnipeg AQHI 当前为 2 低风险；本次复核未确认 Thunder Bay 到 Winnipeg 的直接火情封路。", wildfireSources:[{ label:"Manitoba Fire Maps", url:"https://www.gov.mb.ca/nrnd/fire/Fire-Maps/index.html" }, { label:"AQHI Winnipeg", url:"https://weather.gc.ca/airquality/pages/index_e.html" }] },
+      d3: { wildfireStatus:"Clear", wildfireSeverity:"clear", wildfireSummary:"草原穿越日未确认官方封路；Winnipeg AQHI 2 低风险、Regina 5 中风险，但暂无直接山火警报绑定该走廊。", wildfireSources:[{ label:"SPSA Active Incidents", url:"https://www.saskpublicsafety.ca/emergencies-and-response/active-incidents" }, { label:"AQHI Index", url:"https://weather.gc.ca/airquality/pages/index_e.html" }] },
+      d4: { wildfireStatus:"Clear", wildfireSeverity:"clear", wildfireSummary:"Alberta 当前仍无 wildfires of note，也未见影响 Bow Valley / Canmore 进山走廊的 wildfire emergency alert。", wildfireSources:[{ label:"Alberta Wildfires of Note", url:"https://www.alberta.ca/wildfires-of-note" }, { label:"Calgary Forest Area", url:"https://www.alberta.ca/wildfire-update-calgary-forest-area" }, { label:"Alberta Emergency Alert", url:"https://www.alberta.ca/alberta-emergency-alert.aspx" }] },
+      d5: { wildfireStatus:"Watch", wildfireSeverity:"watch", wildfireSummary:"BC 内陆主通道仍需当天早上复核 BC Wildfire Map 和 DriveBC；当前公开文本未暴露 Hwy 1 / 5 / 97C 的逐条封路数据。", wildfireSources:[{ label:"BC Wildfire Map", url:"https://wildfiresituation.nrs.gov.bc.ca/map" }, { label:"DriveBC", url:"https://www.drivebc.ca/" }] },
+      d6: { wildfireStatus:"Watch", wildfireSeverity:"watch", wildfireSummary:"今天的 Kamloops 到 Lower Mainland 仍需复核 Coquihalla / Fraser 主线；Vancouver AQHI 当前 2 低风险，但公开文本未见 route-level closure 明细。", wildfireSources:[{ label:"BC Wildfire Map", url:"https://wildfiresituation.nrs.gov.bc.ca/map" }, { label:"DriveBC", url:"https://www.drivebc.ca/" }, { label:"AQHI Vancouver", url:"https://weather.gc.ca/airquality/pages/index_e.html" }] },
+      d7: { wildfireStatus:"Clear", wildfireSeverity:"clear", wildfireSummary:"本次复核未确认 Tsawwassen / Swartz Bay / Victoria 南岛段的官方山火封路；Vancouver AQHI 当前 2 低风险。", wildfireSources:[{ label:"BC Wildfire Map", url:"https://wildfiresituation.nrs.gov.bc.ca/map" }, { label:"DriveBC", url:"https://www.drivebc.ca/" }, { label:"AQHI Vancouver", url:"https://weather.gc.ca/airquality/pages/index_e.html" }] },
+      d8: { wildfireStatus:"Clear", wildfireSeverity:"clear", wildfireSummary:"当前复核未确认 Sooke / Botanical Beach 活动日的官方疏散或封路。", wildfireSources:[{ label:"BC Wildfire Map", url:"https://wildfiresituation.nrs.gov.bc.ca/map" }, { label:"DriveBC", url:"https://www.drivebc.ca/" }] },
+      d9: { wildfireStatus:"Watch", wildfireSeverity:"watch", wildfireSummary:"Highway 4 / Port Alberni / Pacific Rim 仍属当天重点复核走廊；本次复核未确认直接封路。", wildfireSources:[{ label:"BC Wildfire Map", url:"https://wildfiresituation.nrs.gov.bc.ca/map" }, { label:"DriveBC", url:"https://www.drivebc.ca/" }] },
+      d10: { wildfireStatus:"Watch", wildfireSeverity:"watch", wildfireSummary:"Highway 4 出岛段加 Sea-to-Sky 仍需当天复核；本次复核未确认直接封路。", wildfireSources:[{ label:"BC Wildfire Map", url:"https://wildfiresituation.nrs.gov.bc.ca/map" }, { label:"DriveBC", url:"https://www.drivebc.ca/" }] },
+      d11: { wildfireStatus:"Clear", wildfireSeverity:"clear", wildfireSummary:"Alberta 当前无 wildfires of note；Edson Forest Area 更新仍写明当前没有 active wildfires。", wildfireSources:[{ label:"Alberta Wildfires of Note", url:"https://www.alberta.ca/wildfires-of-note" }, { label:"Edson Forest Area", url:"https://www.alberta.ca/wildfire-update-edson-forest-area" }] },
+      d12: { wildfireStatus:"Clear", wildfireSeverity:"clear", wildfireSummary:"Jasper 到 Edmonton 段当前未确认官方疏散或火情封路；Alberta Emergency Alert 也未见 wildfire alert 绑定该走廊。", wildfireSources:[{ label:"Alberta Wildfires of Note", url:"https://www.alberta.ca/wildfires-of-note" }, { label:"Edson Forest Area", url:"https://www.alberta.ca/wildfire-update-edson-forest-area" }, { label:"Alberta Emergency Alert", url:"https://www.alberta.ca/alberta-emergency-alert.aspx" }] },
+      d13: { wildfireStatus:"Watch", wildfireSeverity:"watch", wildfireSummary:"SPSA 2026-07-01 活动山火图显示全省 63 个 active wildfires、8 个 not contained；南线暂无直接封路确认，但 Saskatoon AQHI 已到 4 中风险。", wildfireSources:[{ label:"SPSA Active Incidents", url:"https://www.saskpublicsafety.ca/emergencies-and-response/active-incidents" }, { label:"SPSA Active Wildfire PDF", url:"https://wfm.gov.sk.ca/static/public/activefires.pdf" }, { label:"AQHI Saskatoon", url:"https://weather.gc.ca/airquality/pages/index_e.html" }] },
+      d14: { wildfireStatus:"Watch", wildfireSeverity:"watch", wildfireSummary:"Saskatchewan 仍有广域 active wildfires；2026-07-01 官方图显示 63 个 active wildfires，Winnipeg AQHI 虽为 2 低风险，但南压烟雾仍要防。", wildfireSources:[{ label:"SPSA Active Incidents", url:"https://www.saskpublicsafety.ca/emergencies-and-response/active-incidents" }, { label:"SPSA Active Wildfire PDF", url:"https://wfm.gov.sk.ca/static/public/activefires.pdf" }, { label:"AQHI Index", url:"https://weather.gc.ca/airquality/pages/index_e.html" }] },
+      d15: { wildfireStatus:"Clear", wildfireSeverity:"clear", wildfireSummary:"本次复核未确认 Winnipeg 到 Neys / Marathon 段的官方山火封路或疏散。", wildfireSources:[{ label:"Manitoba Fire Maps", url:"https://www.gov.mb.ca/nrnd/fire/Fire-Maps/index.html" }, { label:"Ontario Forest Fires", url:"https://www.ontario.ca/page/forest-fires" }] },
+      d16: { wildfireStatus:"Clear", wildfireSeverity:"clear", wildfireSummary:"本次复核未确认 Lake Superior 北岸到 South Baymouth 的官方山火封路或疏散。", wildfireSources:[{ label:"Ontario Forest Fires", url:"https://www.ontario.ca/page/forest-fires" }, { label:"CIFFC", url:"https://ciffc.ca/situation-reports" }] },
+      d17: { wildfireStatus:"Clear", wildfireSeverity:"clear", wildfireSummary:"本次复核未确认 South Baymouth 轮渡进港或南安省返程的官方山火封路。", wildfireSources:[{ label:"Ontario Forest Fires", url:"https://www.ontario.ca/page/forest-fires" }, { label:"AQHI Toronto", url:"https://weather.gc.ca/airquality/pages/index_e.html" }] }
+    };
+
+    days.forEach(d => Object.assign(d, dayExtras[d.id] || {}, weatherForecasts[d.id] || {}, wildfireDayStatus[d.id] || {}));
+
+    const officialWildfireSources = [
+      { label:"BC Wildfire Map", url:"https://wildfiresituation.nrs.gov.bc.ca/map" },
+      { label:"Alberta Wildfire Status", url:"https://www.alberta.ca/wildfire-status" },
+      { label:"Saskatchewan Active Incidents", url:"https://www.saskpublicsafety.ca/emergencies-and-response/active-incidents" },
+      { label:"Manitoba Fire Maps", url:"https://www.gov.mb.ca/nrnd/fire/Fire-Maps/index.html" },
+      { label:"Ontario Forest Fires", url:"https://www.ontario.ca/page/forest-fires" },
+      { label:"CIFFC Situation Reports", url:"https://ciffc.ca/situation-reports" }
+    ];
+
+    const wildfireIncidents = [
+      {
+        id:"wf-bc-interior-review",
+        name:"BC Interior corridor review",
+        pos:[50.6745,-120.3273],
+        status:"Watch",
+        severity:"watch",
+        dayIds:["d5","d6"],
+        source:"BC Wildfire Map / DriveBC",
+        sourceUrl:"https://wildfiresituation.nrs.gov.bc.ca/map",
+        note:"2026-07-02 官方公开文本仍未暴露 Kamloops / Merritt / Revelstoke 主线的逐条山火封路信息；7/1-7/2 继续按当天出发前重查 BC Wildfire Map 和 DriveBC 处理。"
+      },
+      {
+        id:"wf-island-review",
+        name:"Highway 4 / Pacific Rim review",
+        pos:[49.2339,-124.8055],
+        status:"Watch",
+        severity:"watch",
+        dayIds:["d9","d10"],
+        source:"DriveBC / BC Wildfire Map",
+        sourceUrl:"https://www.drivebc.ca/",
+        note:"2026-07-02 官方公开文本仍未暴露 Port Alberni / Highway 4 的逐条山火封路信息；7/5-7/6 仍属当天重点山火与道路复核走廊。"
+      },
+      {
+        id:"wf-sea-to-sky-review",
+        name:"Sea-to-Sky corridor review",
+        pos:[49.7016,-123.1558],
+        status:"Watch",
+        severity:"watch",
+        dayIds:["d10","d11"],
+        source:"DriveBC / BC Wildfire Map",
+        sourceUrl:"https://www.drivebc.ca/",
+        note:"2026-07-02 官方公开文本仍未暴露 Horseshoe Bay - Squamish - Whistler 的逐条山火封路信息；7/6 出岛后仍应当天重查 Hwy 99。"
+      },
+      {
+        id:"wf-sk-smoke-review",
+        name:"Saskatchewan active wildfire belt",
+        pos:[53.2500,-103.0000],
+        status:"Watch",
+        severity:"watch",
+        dayIds:["d13","d14"],
+        source:"SPSA Active Wildfire Map",
+        sourceUrl:"https://wfm.gov.sk.ca/static/public/activefires.pdf",
+        note:"SPSA 2026-07-01 活动山火图写明全省有 63 个 active wildfires、8 个 not contained。返程南线暂无直接封路确认，但要防北部烟雾南压。"
+      }
+    ];
+
+    const chargers = [
+      ["Sudbury", [46.4917,-80.9930], "北安省补电锚点"],
+      ["Sault Ste. Marie", [46.5219,-84.3461], "进出 Lake Superior 北岸前补满"],
+      ["Wawa", [47.9930,-84.7730], "北岸关键补电点"],
+      ["Marathon", [48.7500,-86.3660], "Neys 附近补电/补给"],
+      ["Thunder Bay", [48.3809,-89.2477], "北安省大补给点"],
+      ["Kenora", [49.7670,-94.4890], "安省/曼省交界前后"],
+      ["Winnipeg", [49.8951,-97.1384], "草原段大补给点"],
+      ["Brandon", [49.8485,-99.9501], "Riding Mountain/Regina 之间"],
+      ["Regina", [50.4452,-104.6189], "草原段补电"],
+      ["Swift Current", [50.2851,-107.7972], "Regina 到 Alberta 之间"],
+      ["Medicine Hat", [50.0405,-110.6765], "进 Calgary 前"],
+      ["Calgary / Canmore", [51.0890,-115.3590], "进山前补满"],
+      ["Golden", [51.2961,-116.9631], "Banff/Revelstoke 之间"],
+      ["Revelstoke", [50.9981,-118.1957], "山区关键补电点"],
+      ["Kamloops", [50.6745,-120.3273], "BC 内陆大补给点"],
+      ["Surrey / Tsawwassen", [49.1044,-122.8011], "上岛前补电"],
+      ["Victoria", [48.4284,-123.3656], "温哥华岛南端补电"],
+      ["Nanaimo", [49.1659,-123.9401], "去/回 Tofino 的关键点"],
+      ["Port Alberni", [49.2339,-124.8055], "进 Pacific Rim 前建议补满"],
+      ["Squamish / Whistler", [49.7016,-123.1558], "Sea-to-Sky 补电"],
+      ["Valemount / Jasper corridor", [52.8312,-119.2643], "这段用车机和 PlugShare 双确认"],
+      ["Edmonton", [53.5461,-113.4938], "Yellowhead 回程大补给点"],
+      ["Lloydminster", [53.2780,-110.0050], "Edmonton 到 Saskatoon 之间的备选补电点"],
+      ["North Battleford", [52.7575,-108.2861], "进入 Saskatoon 前的备选补电点"]
+    ];
+
+    const activities = [
+      ["Nokomis / Orphan Lake Trails", [47.3360,-84.7900], "Lake Superior PP，中等强度短徒步。"],
+      ["Sea Lion Trail", [48.3330,-88.8250], "Sleeping Giant，孩子也比较容易接受。"],
+      ["Johnston Canyon / Tunnel Mountain", [51.2450,-115.8390], "Banff 经典短徒步，停车要早。"],
+      ["Golden Skybridge", [51.3020,-116.9570], "7月1日 Canada Day 顺路体验：悬索桥、山地过山车、zipline 等，建议预留1.5-2小时。"],
+      ["Columbia Lookout", [50.6740,-120.3600], "Kamloops 市区附近短停观景点，适合7月1日抵达后看城市/河谷夕阳，不作为硬性行程。"],
+      ["Giant Cedars Boardwalk", [51.2370,-118.1440], "Mount Revelstoke NP 低海拔古树木栈道短线；7月1日如果时间来得及再停。"],
+      ["East Sooke Coast Trail short section", [48.3290,-123.7010], "海岸线漂亮，可只走中等长度折返点。"],
+      ["Botanical Beach tide pools", [48.5320,-124.4230], "低潮前后去，务必看潮汐表。"],
+      ["Long Beach / Rainforest Trail", [49.0510,-125.6880], "Pacific Rim 核心活动区。"],
+      ["Wild Pacific Trail", [48.9410,-125.5460], "Ucluelet，海景很稳，时间可控。"],
+      ["Mount Robson viewpoint / Berg Lake approach", [52.8490,-118.5860], "只走短段，别尝试整条长线。"],
+      ["Athabasca Falls", [52.6640,-117.8840], "Jasper 到 Edmonton 前适合短停。"],
+      ["University of Saskatchewan Museum of Natural Sciences", [52.1320,-106.6320], "Saskatoon 市内最顺路的自然史/化石点，适合 7/9 下午抵达后或 7/10 早上短停；比 Eastend 的 T. rex Discovery Centre 少绕太多路。"],
+      ["Reed Lake Viewing Tower / Reed Lake Scenic View", [50.4160,-107.0500], "Morse 附近 Trans-Canada Highway 旁的盐湖/鸟类保护区观景点；7/10 回程若愿意绕南线，可补今天错过的 stop。"],
+      ["Providence Bay Beach", [45.6750,-82.2670], "Manitoulin 晚上海滩散步，第二天搭 Chi-Cheemaun 前不要安排远路。"],
+      ["Chi-Cheemaun ferry deck", [45.2500,-81.6300], "7月13日的仪式感收尾：车上船，人上甲板吹风看 Georgian Bay。"]
+    ];
+
+    const terminals = [
+      ["Tsawwassen Ferry Terminal", [49.0070,-123.1300], "去 Victoria/Swartz Bay。"],
+      ["Swartz Bay Ferry Terminal", [48.6890,-123.4100], "抵达温哥华岛南端。"],
+      ["Departure Bay Ferry Terminal", [49.1910,-123.9550], "Nanaimo 回大陆。"],
+      ["Horseshoe Bay Ferry Terminal", [49.3760,-123.2720], "抵达西温哥华，接 Sea-to-Sky。"],
+      ["South Baymouth Ferry Terminal", [45.5560,-82.0070], "MS Chi-Cheemaun 已预订，Order ID hidden；按当前行程以 11:00 航班规划，10:00 前 check-in（以确认邮件为准）。"],
+      ["Tobermory Ferry Terminal", [44.9867,-81.2540], "抵达 Bruce Peninsula 后南下回 Toronto。"]
+    ];
+
+    const activityDayIds = ["d0","d1","d4","d5","d5","d5","d7","d8","d9","d9","d11","d12","d13","d14","d16","d17"];
+    const terminalDayIds = ["d7","d7","d10","d10","d17","d17"];
+    const chargerDayIds = ["d0","d0","d1","d1","d1","d2","d2","d3","d3","d3","d3","d4","d5","d5","d5","d6","d7","d9","d9","d10","d11","d12","d13","d13"];
+    const currentVehicle = { dayId:"d0", pos:[43.6532,-79.3832], label:"Model Y" };
+
+    const svg = document.getElementById("routeMap");
+    const layer = document.getElementById("viewportLayer");
+    const infoBox = document.getElementById("infoBox");
+    const dayList = document.getElementById("dayList");
+    const leafletMapEl = document.getElementById("leafletMap");
+    const locationStatus = document.getElementById("locationStatus");
+    let leafletMap = null;
+    let leafletChargerLayer = null;
+    let leafletWildfireLayer = null;
+    let leafletStraightRouteLayer = null;
+    let leafletRoadRouteLayer = null;
+    let leafletTilesReady = false;
+    let mapMode = "simple";
+    let roadRoutesStarted = false;
+    let leafletMapPopulated = false;
+    let leafletVehicleMarker = null;
+    let leafletAccuracyCircle = null;
+    let svgVehicleMarker = null;
+    let vehicleWatchId = null;
+    const leafletMarkers = new Map();
+    window.crossingMapDebug = { leafletStage: "not-started", roadRoutesLoaded: 0 };
+
+    function xy([lat, lon]) {
+      const x = 55 + ((lon - bounds.lonMin) / (bounds.lonMax - bounds.lonMin)) * 1090;
+      const y = 710 - ((lat - bounds.latMin) / (bounds.latMax - bounds.latMin)) * 640;
+      return [x, y];
+    }
+
+    function pathFor(coords) {
+      return coords.map((p, i) => {
+        const [x, y] = xy(p);
+        return `${i ? "L" : "M"} ${x.toFixed(1)} ${y.toFixed(1)}`;
+      }).join(" ");
+    }
+
+    function setInfo(title, text, id) {
+      if (infoBox) infoBox.innerHTML = `<h2>${title}</h2><p>${text}</p>`;
+      document.querySelectorAll(".marker.active").forEach(el => el.classList.remove("active"));
+      if (id) {
+        document.querySelectorAll(`.marker[data-id="${id}"]`).forEach(el => el.classList.add("active"));
+      }
+      setActiveLeafMarker(id);
+    }
+
+    function selectDay(dayId, scroll = true) {
+      if (!dayId) return;
+      document.querySelectorAll(".day.active").forEach(el => el.classList.remove("active"));
+      const card = document.querySelector(`.day[data-id="${dayId}"]`);
+      if (!card) return;
+      card.classList.add("active");
+      if (scroll) card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+
+    function dateForDay(d) {
+      const [month, day] = d.day.split("/").map(Number);
+      return new Date(2026, month - 1, day);
+    }
+
+    function todayDay() {
+      const today = new Date();
+      const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const datedDays = days.map(d => ({ ...d, date: dateForDay(d) }));
+      if (todayDate <= datedDays[0].date) return datedDays[0];
+      if (todayDate >= datedDays[datedDays.length - 1].date) return datedDays[datedDays.length - 1];
+      return datedDays.find(d => d.date.getTime() === todayDate.getTime()) || datedDays[0];
+    }
+
+    function jumpToTodayCard() {
+      const d = todayDay();
+      zoomTo(d.pos, `${d.day} · ${d.name}`, dayInfo(d), d.id, d.id);
+    }
+
+    function openTodayCard() {
+      const d = todayDay();
+      selectDay(d.id, true);
+      setInfo(`${d.day} · ${d.name}`, dayInfo(d), d.id);
+      const [x, y] = xy(d.pos);
+      view = {
+        x: Math.max(0, Math.min(1200 - 500, x - 250)),
+        y: Math.max(0, Math.min(760 - 360, y - 180)),
+        w: 500,
+        h: 360
+      };
+      applyView();
+      if (isLeafletMode()) leafletMap.setView(d.pos, Math.max(leafletMap.getZoom(), 7), { animate: false });
+    }
+
+    function dayInfo(d) {
+      return `${d.route}<br>${d.distance} · ${d.drive}<br>${weatherLine(d)}<br>${wildfireLine(d)}<br>${sightsLine(d)}<br>${chargingLine(d)}<br>${mapLinkHTML(d)}${d.booking ? "<br>" + d.booking : ""}<br>${d.note}`;
+    }
+
+    function weatherLine(d) {
+      return d.weather || "天气：待更新（自动任务每天 6:00 和 12:00 刷新；远期日期可能暂时超出可靠预报范围）";
+    }
+
+    function googleMapsSearchUrl(query) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
+
+    function mapUrl(d) {
+      const query = d.mapQuery || `${d.pos[0]},${d.pos[1]}`;
+      return googleMapsSearchUrl(query);
+    }
+
+    function mapLinkHTML(d) {
+      const icon = d.type === "camp" ? "🏕️" : d.type === "hotel" ? "🏨" : d.type === "home" ? "🏠" : "🛏️";
+      const label = d.mapLabel || d.name;
+      return `${icon} <a href="${mapUrl(d)}" target="_blank" rel="noopener">${label}</a>`;
+    }
+
+    function sightsLine(d) {
+      const sights = d.sights || "待补充";
+      const linkedSights = sights.replace(/^沿途景点：/, "").split("；").map((sight) => {
+        const label = sight.trim();
+        if (!label) return "";
+        const query = `${label} Canada`;
+        return `<a href="${googleMapsSearchUrl(query)}" target="_blank" rel="noopener">${label}</a>`;
+      }).filter(Boolean).join("；");
+      return `<span class="lookout-icon" aria-label="Lookout"><i></i></span>${linkedSights || "待补充"}`;
+    }
+
+    function chargingLine(d) {
+      const linkedChargers = d.charging.split("；").map((charger) => {
+        const label = charger.trim();
+        if (!label) return "";
+        const query = `${label} Canada`;
+        return `<a href="${googleMapsSearchUrl(query)}" target="_blank" rel="noopener">${label}</a>`;
+      }).filter(Boolean).join("；");
+      return `🔋T ${linkedChargers || d.charging}`;
+    }
+
+    function wildfireLine(d) {
+      const status = d.wildfireStatus || "Clear";
+      const summary = d.wildfireSummary || "暂无直接路线山火影响。";
+      const sources = (d.wildfireSources || []).map(src => `<a href="${src.url}" target="_blank" rel="noopener">${src.label}</a>`).join("；");
+      return `🔥 山火 ${status}：${summary}${sources ? ` · ${sources}` : ""}`;
+    }
+
+    function hasWildfireAlert(d) {
+      return d.wildfireSeverity === "alert" ||
+        wildfireIncidents.some(fire => fire.severity === "alert" && fire.dayIds?.includes(d.id));
+    }
+
+    function hasExtremeWeather(d) {
+      if (d.weatherSeverity === "alert") return true;
+      const text = `${d.weather || ""} ${d.weatherAlert || ""}`;
+      return /极端|雷暴|暴雨|冰雹|龙卷|大风|强风|烟霾|严重烟雾|高温警告|heat warning|thunderstorm|severe|storm|wind warning/i.test(text);
+    }
+
+    function hasTravelRiskAlert(d) {
+      return hasWildfireAlert(d) || hasExtremeWeather(d);
+    }
+
+    function hasWildfireWatch(d) {
+      return d.wildfireSeverity === "watch" ||
+        wildfireIncidents.some(fire => fire.severity === "watch" && fire.dayIds?.includes(d.id));
+    }
+
+    function nearestRouteDistanceKm(pos) {
+      const routePoints = [...outbound, ...inbound];
+      return routePoints.reduce((best, routePoint) => Math.min(best, distanceKm(pos, routePoint)), Infinity);
+    }
+
+    function wildfireInfo(fire) {
+      const dayNames = (fire.dayIds || []).map(id => {
+        const d = days.find(day => day.id === id);
+        return d ? `${d.day} ${d.name}` : id;
+      }).join("；");
+      const distance = nearestRouteDistanceKm(fire.pos);
+      const source = `<a href="${fire.sourceUrl}" target="_blank" rel="noopener">${fire.source}</a>`;
+      return `${fire.status} · 离路线锚点约 ${Math.round(distance)} km<br>${fire.note}<br>影响日：${dayNames}<br>来源：${source}<br>更新：${wildfireStatusUpdated}`;
+    }
+
+    function zoomTo(pos, title, text, id, dayId = id) {
+      const [x, y] = xy(pos);
+      view = { x: Math.max(0, x - 250), y: Math.max(0, y - 180), w: 500, h: 360 };
+      applyView();
+      if (isLeafletMode()) {
+        leafletMap.setView(pos, Math.max(leafletMap.getZoom(), 7), { animate: true });
+      }
+      setInfo(title, text, id);
+      selectDay(dayId);
+    }
+
+    function applyView() {
+      svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
+    }
+
+    function zoom(scale) {
+      const cx = view.x + view.w / 2;
+      const cy = view.y + view.h / 2;
+      const nextW = Math.max(260, Math.min(1200, view.w * scale));
+      const nextH = Math.max(170, Math.min(760, view.h * scale));
+      view = {
+        x: Math.max(0, Math.min(1200 - nextW, cx - nextW / 2)),
+        y: Math.max(0, Math.min(760 - nextH, cy - nextH / 2)),
+        w: nextW,
+        h: nextH
+      };
+      applyView();
+    }
+
+    function svgEl(name, attrs = {}, text = "") {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+      Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+      if (text) el.textContent = text;
+      return el;
+    }
+
+    function setActiveLeafMarker(id) {
+      leafletMarkers.forEach((marker, markerId) => {
+        const el = marker.getElement?.();
+        const icon = el?.querySelector(".leaf-marker, .leaf-model-y");
+        if (!icon) return;
+        icon.classList.toggle("active", Boolean(id && markerId === id));
+      });
+    }
+
+    function distanceKm(a, b) {
+      const toRad = deg => deg * Math.PI / 180;
+      const earthRadiusKm = 6371;
+      const dLat = toRad(b[0] - a[0]);
+      const dLon = toRad(b[1] - a[1]);
+      const lat1 = toRad(a[0]);
+      const lat2 = toRad(b[0]);
+      const h = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+      return 2 * earthRadiusKm * Math.asin(Math.sqrt(h));
+    }
+
+    function nearestDayForPosition(pos) {
+      return days.reduce((best, day) => {
+        const distance = distanceKm(pos, day.pos);
+        return distance < best.distance ? { day, distance } : best;
+      }, { day: days[0], distance: Infinity }).day;
+    }
+
+    function vehicleInfo() {
+      const nearest = nearestDayForPosition(currentVehicle.pos);
+      currentVehicle.dayId = nearest.id;
+      return `手机定位已更新为 Model Y 位置；最近的行程卡是 ${nearest.day} · ${nearest.name}。`;
+    }
+
+    function updateVehicleButton(text) {
+      const button = document.querySelector('[data-action="locate"]');
+      if (button) button.textContent = text;
+    }
+
+    function setLocationStatus(text, show = true) {
+      if (!locationStatus) return;
+      locationStatus.textContent = text;
+      locationStatus.style.display = show ? "block" : "none";
+      window.crossingMapDebug.locationStatus = text;
+    }
+
+    function updateVehiclePosition(pos, accuracy = null, center = false) {
+      currentVehicle.pos = pos;
+      currentVehicle.label = "Model Y / 手机位置";
+      currentVehicle.dayId = nearestDayForPosition(pos).id;
+      const [x, y] = xy(pos);
+      if (svgVehicleMarker) svgVehicleMarker.setAttribute("transform", `translate(${x}, ${y})`);
+
+      if (leafletVehicleMarker) {
+        leafletVehicleMarker.setLatLng(pos);
+        const icon = leafletVehicleMarker.getElement?.()?.querySelector(".leaf-model-y");
+        if (icon) icon.classList.add("tracking");
+        leafletVehicleMarker.setTooltipContent?.(currentVehicle.label);
+      }
+
+      if (leafletMap && Number.isFinite(accuracy)) {
+        if (!leafletAccuracyCircle) {
+          leafletAccuracyCircle = L.circle(pos, {
+            radius: accuracy,
+            color: "#1769d1",
+            weight: 1,
+            fillColor: "#1769d1",
+            fillOpacity: .12,
+            interactive: false
+          }).addTo(leafletMap);
+        } else {
+          leafletAccuracyCircle.setLatLng(pos);
+          leafletAccuracyCircle.setRadius(accuracy);
+        }
+      }
+
+      if (center && isLeafletMode()) leafletMap.setView(pos, Math.max(leafletMap.getZoom(), 9), { animate: true });
+      window.crossingMapDebug.vehiclePosition = { pos, accuracy, updatedAt: new Date().toISOString(), dayId: currentVehicle.dayId };
+      setLocationStatus(`📍 已定位手机位置 · 精度约 ${Math.round(accuracy || 0)}m · 最近行程 ${currentVehicle.dayId}`);
+    }
+
+    function startVehicleTracking(center = true) {
+      window.crossingMapDebug.locateClickedAt = new Date().toISOString();
+      setLocationStatus("正在请求手机定位权限...");
+      if (!navigator.geolocation) {
+        updateVehicleButton("无定位");
+        setLocationStatus("这个浏览器不支持网页定位。请换 Safari/Chrome，或检查系统定位服务。");
+        setInfo("手机定位不可用", "这个浏览器不支持定位；Model Y 图标会继续显示默认位置。", "model-y");
+        return;
+      }
+
+      if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        updateVehicleButton("需HTTPS");
+        setLocationStatus("手机实时定位需要 HTTPS。请用 https://...loca.lt 的链接打开。");
+        setInfo("需要 HTTPS", "手机实时定位要求 HTTPS 页面。请用 localtunnel 的 https 链接打开 travel card。", "model-y");
+        return;
+      }
+
+      updateVehicleButton("定位中");
+      if (isLeafletMode()) refreshLeafletLayout();
+      else showLeafletMap();
+
+      if (vehicleWatchId !== null) navigator.geolocation.clearWatch(vehicleWatchId);
+
+      const onPosition = (position) => {
+        const pos = [position.coords.latitude, position.coords.longitude];
+        updateVehiclePosition(pos, position.coords.accuracy, center);
+        center = false;
+        updateVehicleButton("跟踪中");
+      };
+
+      const onPositionError = (error) => {
+        updateVehicleButton("定位");
+        const messages = {
+          1: "定位权限被拒绝。请在手机浏览器地址栏/网站设置里允许定位，然后刷新页面再点定位。",
+          2: "手机暂时拿不到 GPS 位置。请确认系统定位服务已开启，并稍后再点一次定位。",
+          3: "定位请求超时。请到车外或信号更好的地方，再点一次定位。"
+        };
+        const message = messages[error.code] || "暂时拿不到手机 GPS 位置，可以稍后再点一次定位。";
+        setLocationStatus(message);
+        setInfo("手机定位未开启", message, "model-y");
+      };
+
+      navigator.geolocation.getCurrentPosition(onPosition, onPositionError, {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 15000
+      });
+
+      vehicleWatchId = navigator.geolocation.watchPosition(onPosition, onPositionError, {
+        enableHighAccuracy: true,
+        maximumAge: 15000,
+        timeout: 20000
+      });
+    }
+
+    async function autoStartVehicleTrackingIfAllowed() {
+      if (!navigator.geolocation || !window.isSecureContext) return;
+      try {
+        if (!navigator.permissions?.query) return;
+        const permission = await navigator.permissions.query({ name: "geolocation" });
+        window.crossingMapDebug.geolocationPermission = permission.state;
+        if (permission.state === "granted") startVehicleTracking(false);
+        else setLocationStatus("点“定位”后，手机会弹出位置权限请求。", false);
+      } catch {
+        // Some mobile browsers do not expose Permissions API for geolocation.
+      }
+    }
+    window.crossingStartVehicleTracking = (event) => {
+      event?.preventDefault?.();
+      event?.stopPropagation?.();
+      startVehicleTracking(true);
+    };
+
+    function isLeafletMode() {
+      return mapMode === "leaflet" && leafletMap;
+    }
+
+    function updateMapToggleLabel() {
+      const button = document.querySelector('[data-action="toggle-map"]');
+      if (button) button.textContent = isLeafletMode() ? "简图" : "底图";
+    }
+
+    function showSimpleMap() {
+      mapMode = "simple";
+      document.body.classList.remove("map-leaflet");
+      updateMapToggleLabel();
+    }
+
+    function showLeafletMap() {
+      mapMode = "leaflet";
+      document.body.classList.add("map-leaflet", "leaflet-ready");
+      if (!leafletMap && window.L) initLeafletMap();
+      if (!leafletMap) {
+        showSimpleMap();
+        return false;
+      }
+      refreshLeafletLayout();
+      updateMapToggleLabel();
+      return true;
+    }
+
+    function preferLeafletOnThisScreen() {
+      return window.matchMedia("(min-width: 901px)").matches;
+    }
+
+    function prepareLeafletMap() {
+      if (preferLeafletOnThisScreen()) showLeafletMap();
+      else updateMapToggleLabel();
+    }
+
+    function refreshLeafletLayout() {
+      if (!leafletMap) return;
+      [0, 80, 220, 600, 1200].forEach((delay) => {
+        window.setTimeout(() => {
+          if (!isLeafletMode()) return;
+          leafletMap.invalidateSize({ pan: false });
+          fitLeafletRoute();
+        }, delay);
+      });
+      window.requestAnimationFrame(() => {
+        if (!isLeafletMode()) return;
+        leafletMap.invalidateSize({ pan: false });
+        fitLeafletRoute();
+      });
+    }
+
+    function leafletDivIcon(type, symbol, size = 26) {
+      return L.divIcon({
+        className: "",
+        html: `<div class="leaf-marker ${type}">${symbol || ""}</div>`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2]
+      });
+    }
+
+    function modelYLeafletIcon() {
+      return L.divIcon({
+        className: "",
+        html: '<div class="leaf-model-y" aria-label="Model Y current location"></div>',
+        iconSize: [42, 28],
+        iconAnchor: [21, 14]
+      });
+    }
+
+    function addLeafletMarker(item, targetLayer = leafletMap) {
+      if (!leafletMap || !targetLayer) return null;
+      const size = item.type === "charge" ? 18 : item.type === "home" ? 28 : 26;
+      const marker = L.marker(item.pos, {
+        icon: leafletDivIcon(item.type, item.symbol, size),
+        title: item.title,
+        keyboard: false
+      }).addTo(targetLayer);
+      marker.bindTooltip(item.title, { direction: "top", offset: [0, -13], opacity: .9 });
+      marker.on("click", () => zoomTo(item.pos, item.title, item.note, item.id, item.dayId || item.id));
+      leafletMarkers.set(item.id, marker);
+      return marker;
+    }
+
+    function fitLeafletRoute() {
+      if (!leafletMap) return;
+      const allCoords = [
+        ...outbound,
+        ...inbound,
+        ...ferries.flatMap(f => f.coords)
+      ];
+      leafletMap.fitBounds(L.latLngBounds(allCoords), { padding: [26, 26] });
+    }
+
+    function osrmUrl(coords) {
+      const pairs = coords.map(([lat, lon]) => `${lon.toFixed(5)},${lat.toFixed(5)}`).join(";");
+      const radiuses = coords.map(() => "5000").join(";");
+      return `https://router.project-osrm.org/route/v1/driving/${pairs}?overview=full&geometries=geojson&steps=false&alternatives=false&radiuses=${radiuses}`;
+    }
+
+    function roadRouteCacheKey(segment) {
+      return `crossing-canada-osrm-v3-canada-only-${segment.id}`;
+    }
+
+    function readCachedRoadRoute(segment) {
+      try {
+        const raw = localStorage.getItem(roadRouteCacheKey(segment));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed?.coords) ? parsed.coords : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function writeCachedRoadRoute(segment, coords) {
+      try {
+        localStorage.setItem(roadRouteCacheKey(segment), JSON.stringify({
+          savedAt: new Date().toISOString(),
+          coords
+        }));
+      } catch {
+        // Browsers may block storage in private mode; routing still works for this session.
+      }
+    }
+
+    async function fetchRoadRoute(segment) {
+      const cached = readCachedRoadRoute(segment);
+      if (cached) return cached;
+
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 14000);
+      try {
+        const response = await fetch(osrmUrl(segment.coords), { signal: controller.signal });
+        if (!response.ok) throw new Error(`OSRM ${response.status}`);
+        const data = await response.json();
+        const geoCoords = data?.routes?.[0]?.geometry?.coordinates;
+        if (!Array.isArray(geoCoords) || geoCoords.length < 2) throw new Error("OSRM empty route");
+        const coords = geoCoords.map(([lon, lat]) => [lat, lon]);
+        writeCachedRoadRoute(segment, coords);
+        return coords;
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }
+
+    async function loadRoadRoutes() {
+      if (!leafletMap || !leafletRoadRouteLayer || roadRoutesStarted) return;
+      roadRoutesStarted = true;
+      window.crossingMapDebug.leafletStage = "loading-road-routes";
+      const results = await Promise.allSettled(roadRouteSegments.map(async (segment) => ({
+        segment,
+        coords: await fetchRoadRoute(segment)
+      })));
+
+      let loaded = 0;
+      results.forEach((result) => {
+        if (result.status !== "fulfilled") return;
+        const { segment, coords } = result.value;
+        if (!coords?.length) return;
+        loaded += 1;
+        L.polyline(coords, {
+          color: segment.color,
+          weight: 5.5,
+          opacity: .92,
+          lineCap: "round",
+          lineJoin: "round"
+        }).addTo(leafletRoadRouteLayer);
+      });
+
+      if (loaded && leafletStraightRouteLayer) {
+        leafletStraightRouteLayer.eachLayer((line) => line.setStyle?.({ opacity: .2, weight: 3 }));
+      }
+      window.crossingMapDebug.roadRoutesLoaded = loaded;
+      window.crossingMapDebug.leafletStage = "ready";
+    }
+
+    function populateLeafletMap() {
+      if (!leafletMap || leafletMapPopulated) return;
+      leafletMapPopulated = true;
+      try {
+        window.crossingMapDebug.leafletStage = "adding-straight-routes";
+        leafletStraightRouteLayer = L.layerGroup().addTo(leafletMap);
+        leafletRoadRouteLayer = L.layerGroup().addTo(leafletMap);
+        L.polyline(outbound, { color: "#1769d1", weight: 5, opacity: .88 }).addTo(leafletStraightRouteLayer);
+        L.polyline(inbound, { color: "#d46a1f", weight: 5, opacity: .88 }).addTo(leafletStraightRouteLayer);
+        ferries.forEach(f => {
+          L.polyline(f.coords, { color: "#7d46d9", weight: 5, opacity: .85, dashArray: "10 8" })
+            .addTo(leafletMap)
+            .on("click", () => {
+              setInfo(`渡轮 · ${f.name}`, f.note);
+              selectDay(f.dayId);
+            });
+        });
+      } catch (error) {
+        window.crossingMapDebug.routeError = String(error);
+      }
+
+      try {
+        window.crossingMapDebug.leafletStage = "adding-markers";
+        addLeafletMarker({ id:"home", dayId:"d0", type:"home", pos:[43.6532,-79.3832], symbol:"", title:"Toronto", note:"起点/终点。6月26日出发，7月13日回到 GTA。" });
+        days.forEach((d, index) => addLeafletMarker({
+          id:d.id,
+          type:d.type,
+          pos:d.pos,
+          symbol:String(index + 1),
+          title:`${d.day} · ${d.name}`,
+          note:dayInfo(d),
+          dayId:d.id
+        }));
+        terminals.forEach(([name, pos, note], i) => addLeafletMarker({
+          id:`t${i}`,
+          type:"ferry",
+          pos,
+          symbol:"F",
+          title:name,
+          note,
+          dayId:terminalDayIds[i]
+        }));
+        activities.forEach(([name, pos, note], i) => addLeafletMarker({
+          id:`a${i}`,
+          type:"activity",
+          pos,
+          symbol:"*",
+          title:name,
+          note,
+          dayId:activityDayIds[i]
+        }));
+
+        leafletChargerLayer = L.layerGroup().addTo(leafletMap);
+        chargers.forEach(([name, pos, note], i) => addLeafletMarker({
+          id:`c${i}`,
+          type:"charge",
+          pos,
+          symbol:"E",
+          title:`充电锚点 · ${name}`,
+          note:`${note}。最终以 Tesla 车机和实时占用为准。`,
+          dayId:chargerDayIds[i]
+        }, leafletChargerLayer));
+
+        leafletWildfireLayer = L.layerGroup().addTo(leafletMap);
+        wildfireIncidents.forEach((fire, i) => addLeafletMarker({
+          id:fire.id || `wf${i}`,
+          type:`wildfire ${fire.severity === "watch" ? "watch" : ""}`,
+          pos:fire.pos,
+          symbol:"!",
+          title:`山火监控 · ${fire.name}`,
+          note:wildfireInfo(fire),
+          dayId:fire.dayIds?.[0]
+        }, leafletWildfireLayer));
+
+        const carMarker = L.marker(currentVehicle.pos, {
+          icon: modelYLeafletIcon(),
+          title: currentVehicle.label,
+          keyboard: false
+        }).addTo(leafletMap);
+        carMarker.bindTooltip(currentVehicle.label, { direction: "top", offset: [0, -13], opacity: .9 });
+        carMarker.on("click", () => zoomTo(currentVehicle.pos, currentVehicle.label, vehicleInfo(), "model-y", currentVehicle.dayId));
+        leafletVehicleMarker = carMarker;
+        leafletMarkers.set("model-y", carMarker);
+      } catch (error) {
+        window.crossingMapDebug.markerError = String(error);
+      }
+
+      document.body.classList.add("leaflet-ready");
+      window.crossingMapDebug.leafletStage = "markers-ready";
+      refreshLeafletLayout();
+      loadRoadRoutes();
+    }
+
+    function initLeafletMap() {
+      if (!window.L || !leafletMapEl) return false;
+      window.crossingMapDebug.leafletStage = "creating-map";
+      leafletMap = L.map(leafletMapEl, {
+        zoomControl: false,
+        attributionControl: true
+      });
+      const tileLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(leafletMap);
+      tileLayer.once("load", () => { leafletTilesReady = true; });
+
+      leafletMap.whenReady(populateLeafletMap);
+      window.setTimeout(populateLeafletMap, 80);
+      return true;
+    }
+
+    function drawGrid() {
+      for (let lon = -125; lon <= -80; lon += 5) {
+        const [x] = xy([bounds.latMin, lon]);
+        layer.appendChild(svgEl("line", { class:"grid-line", x1:x, y1:50, x2:x, y2:710 }));
+        layer.appendChild(svgEl("text", { class:"grid-label", x:x + 4, y:732 }, `${Math.abs(lon)}W`));
+      }
+      for (let lat = 43; lat <= 53; lat += 2) {
+        const [, y] = xy([lat, bounds.lonMin]);
+        layer.appendChild(svgEl("line", { class:"grid-line", x1:55, y1:y, x2:1145, y2:y }));
+        layer.appendChild(svgEl("text", { class:"grid-label", x:18, y:y + 4 }, `${lat}N`));
+      }
+    }
+
+    function drawRoute() {
+      layer.appendChild(svgEl("path", { d:pathFor(outbound), class:"route outbound", markerEnd:"url(#arrowBlue)" }));
+      layer.appendChild(svgEl("path", { d:pathFor(inbound), class:"route inbound", markerEnd:"url(#arrowOrange)" }));
+      ferries.forEach(f => {
+        const p = svgEl("path", { d:pathFor(f.coords), class:"route ferry-line" });
+        p.addEventListener("click", () => {
+          setInfo(`渡轮 · ${f.name}`, f.note);
+          selectDay(f.dayId);
+        });
+        layer.appendChild(p);
+      });
+    }
+
+    function labelBox(x, y, label) {
+      const width = Math.max(70, label.length * 7.2 + 16);
+      const group = svgEl("g", { class:"label-box" });
+      group.appendChild(svgEl("rect", { x:x - 7, y:y - 7, width, height:28 }));
+      group.appendChild(svgEl("text", { x, y:y + 1 }, label));
+      return group;
+    }
+
+    function marker(item) {
+      const [x, y] = xy(item.pos);
+      const group = svgEl("g", { class:`marker ${item.type}`, "data-id":item.id || "", transform:`translate(${x}, ${y})` });
+      group.appendChild(svgEl("circle", { r:item.type === "home" ? 13 : 11 }));
+      group.appendChild(svgEl("text", { y:1 }, item.symbol || ""));
+      group.addEventListener("click", () => zoomTo(item.pos, item.title, item.note, item.id, item.dayId || item.id));
+      layer.appendChild(group);
+      if (item.label) {
+        const [ox, oy] = item.offset || [16, -18];
+        layer.appendChild(labelBox(x + ox, y + oy, item.label));
+      }
+    }
+
+    function drawMarkers() {
+      marker({ id:"home", dayId:"d0", type:"home", pos:[43.6532,-79.3832], symbol:"", label:"Toronto", offset:[-65,-54], title:"Toronto", note:"起点/终点。6月26日出发，7月13日回到 GTA。" });
+
+      days.forEach((d, index) => marker({
+        id:d.id,
+        type:d.type,
+        pos:d.pos,
+        symbol:String(index + 1),
+        label:d.label,
+        offset:d.offset,
+        title:`${d.day} · ${d.name}`,
+        note:dayInfo(d),
+        dayId:d.id
+      }));
+
+      terminals.forEach(([name, pos, note], i) => marker({
+        id:`t${i}`,
+        type:"ferry",
+        pos,
+        symbol:"F",
+        title:name,
+        note,
+        dayId:terminalDayIds[i]
+      }));
+
+      activities.forEach(([name, pos, note], i) => marker({
+        id:`a${i}`,
+        type:"activity",
+        pos,
+        symbol:"*",
+        title:name,
+        note,
+        dayId:activityDayIds[i]
+      }));
+
+      const chargerGroup = svgEl("g", { id:"chargerLayer" });
+      layer.appendChild(chargerGroup);
+      chargers.forEach(([name, pos, note], i) => {
+        const [x, y] = xy(pos);
+        const g = svgEl("g", { class:"marker charge", "data-id":`c${i}`, transform:`translate(${x}, ${y})` });
+        g.appendChild(svgEl("circle", { r:7 }));
+        g.appendChild(svgEl("text", { y:1 }, "E"));
+        g.addEventListener("click", () => {
+          setInfo(`充电锚点 · ${name}`, `${note}。最终以 Tesla 车机和实时占用为准。`, `c${i}`);
+          selectDay(chargerDayIds[i]);
+        });
+        chargerGroup.appendChild(g);
+      });
+
+      const wildfireGroup = svgEl("g", { id:"wildfireLayer" });
+      layer.appendChild(wildfireGroup);
+      wildfireIncidents.forEach((fire, i) => {
+        const [x, y] = xy(fire.pos);
+        const g = svgEl("g", {
+          class:`marker wildfire ${fire.severity === "watch" ? "watch" : ""}`,
+          "data-id":fire.id || `wf${i}`,
+          transform:`translate(${x}, ${y})`
+        });
+        g.appendChild(svgEl("circle", { r:9 }));
+        g.appendChild(svgEl("text", { y:1 }, "!"));
+        g.addEventListener("click", () => zoomTo(fire.pos, `山火监控 · ${fire.name}`, wildfireInfo(fire), fire.id || `wf${i}`, fire.dayIds?.[0]));
+        wildfireGroup.appendChild(g);
+      });
+
+      drawModelY();
+    }
+
+    function drawModelY() {
+      const [x, y] = xy(currentVehicle.pos);
+      const g = svgEl("g", { class:"model-y-marker", "data-id":"model-y", transform:`translate(${x}, ${y})` });
+      g.appendChild(svgEl("path", { class:"car-body", d:"M-17 2 C-14 -8 -7 -12 0 -12 C7 -12 14 -8 17 2 L16 8 L-16 8 Z" }));
+      g.appendChild(svgEl("path", { class:"car-window", d:"M-7 -7 C-4 -9 4 -9 7 -7 L10 -1 L-10 -1 Z" }));
+      g.appendChild(svgEl("circle", { class:"car-wheel", cx:-9, cy:8, r:2.2 }));
+      g.appendChild(svgEl("circle", { class:"car-wheel", cx:9, cy:8, r:2.2 }));
+      g.addEventListener("click", () => zoomTo(currentVehicle.pos, currentVehicle.label, vehicleInfo(), "model-y", currentVehicle.dayId));
+      layer.appendChild(g);
+      svgVehicleMarker = g;
+    }
+
+    function buildDayList() {
+      days.forEach(d => {
+        const item = document.createElement("div");
+        item.className = `day${hasTravelRiskAlert(d) ? " risk-alert" : hasWildfireWatch(d) ? " risk-watch" : ""}`;
+        item.dataset.id = d.id;
+        item.innerHTML = `
+          <strong>${d.day} · ${d.name}</strong>
+          <span class="day-route">${d.route}</span>
+          <div class="day-meta">
+            <span class="pill">${d.distance}</span>
+            <span class="pill">${d.drive}</span>
+          </div>
+          <div class="weather-line">${weatherLine(d)}</div>
+          <div class="wildfire-line">${wildfireLine(d)}</div>
+          <div class="sights-line">${sightsLine(d)}</div>
+          <div class="charge-line">${chargingLine(d)}</div>
+          <div class="map-link-line">${mapLinkHTML(d)}</div>
+          ${d.booking ? `<div class="booking-line">${d.booking}</div>` : ""}
+          <p>${d.note}</p>
+        `;
+        item.addEventListener("click", () => zoomTo(d.pos, `${d.day} · ${d.name}`, dayInfo(d), d.id, d.id));
+        dayList.appendChild(item);
+      });
+    }
+
+    function syncActiveCardFromScroll() {
+      const cards = [...dayList.querySelectorAll(".day")];
+      if (!cards.length) return;
+      const center = dayList.getBoundingClientRect().left + dayList.clientWidth / 2;
+      let best = cards[0];
+      let bestDistance = Infinity;
+      cards.forEach(card => {
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - center);
+        if (distance < bestDistance) {
+          best = card;
+          bestDistance = distance;
+        }
+      });
+      selectDay(best.dataset.id, false);
+    }
+
+    function initCardCarousel() {
+      let scrollTimer = null;
+      dayList.addEventListener("scroll", () => {
+        window.clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(syncActiveCardFromScroll, 90);
+      }, { passive: true });
+      dayList.addEventListener("dblclick", (event) => {
+        if (event.target.closest?.("a, button")) return;
+        event.preventDefault();
+        jumpToTodayCard();
+      });
+    }
+
+    function initControls() {
+      document.querySelector('[data-action="zoom-in"]')?.addEventListener("click", () => {
+        if (isLeafletMode()) leafletMap.zoomIn();
+        else zoom(.72);
+      });
+      document.querySelector('[data-action="zoom-out"]')?.addEventListener("click", () => {
+        if (isLeafletMode()) leafletMap.zoomOut();
+        else zoom(1.32);
+      });
+      document.querySelector('[data-action="reset"]').addEventListener("click", () => {
+        if (isLeafletMode()) fitLeafletRoute();
+        else {
+          view = { ...viewDefault };
+          applyView();
+        }
+        setInfo("全路线", "蓝线是去程，橙线是返程，紫色虚线是两段 BC Ferries。");
+      });
+      document.querySelector('[data-action="toggle-chargers"]').addEventListener("click", () => {
+        chargersVisible = !chargersVisible;
+        const chargerLayer = document.getElementById("chargerLayer");
+        if (chargerLayer) chargerLayer.style.display = chargersVisible ? "" : "none";
+        if (leafletMap && leafletChargerLayer) {
+          if (chargersVisible) leafletChargerLayer.addTo(leafletMap);
+          else leafletMap.removeLayer(leafletChargerLayer);
+        }
+      });
+      document.querySelector('[data-action="toggle-wildfires"]').addEventListener("click", () => {
+        wildfiresVisible = !wildfiresVisible;
+        const wildfireLayer = document.getElementById("wildfireLayer");
+        if (wildfireLayer) wildfireLayer.style.display = wildfiresVisible ? "" : "none";
+        if (leafletMap && leafletWildfireLayer) {
+          if (wildfiresVisible) leafletWildfireLayer.addTo(leafletMap);
+          else leafletMap.removeLayer(leafletWildfireLayer);
+        }
+      });
+      document.querySelector('[data-action="toggle-map"]').addEventListener("click", () => {
+        if (isLeafletMode()) showSimpleMap();
+        else showLeafletMap();
+      });
+      const locateButton = document.querySelector('[data-action="locate"]');
+      let lastLocateTap = 0;
+      const handleLocateTap = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const now = Date.now();
+        if (now - lastLocateTap < 700) return;
+        lastLocateTap = now;
+        startVehicleTracking(true);
+      };
+      locateButton.addEventListener("pointerup", handleLocateTap);
+      locateButton.addEventListener("touchend", handleLocateTap, { passive: false });
+      locateButton.addEventListener("click", handleLocateTap);
+
+      let dragStart = null;
+      svg.addEventListener("pointerdown", (event) => {
+        dragStart = { x:event.clientX, y:event.clientY, view:{ ...view } };
+        svg.setPointerCapture(event.pointerId);
+      });
+      svg.addEventListener("pointermove", (event) => {
+        if (!dragStart) return;
+        const rect = svg.getBoundingClientRect();
+        const dx = (event.clientX - dragStart.x) * (dragStart.view.w / rect.width);
+        const dy = (event.clientY - dragStart.y) * (dragStart.view.h / rect.height);
+        view.x = Math.max(0, Math.min(1200 - view.w, dragStart.view.x - dx));
+        view.y = Math.max(0, Math.min(760 - view.h, dragStart.view.y - dy));
+        applyView();
+      });
+      svg.addEventListener("pointerup", () => { dragStart = null; });
+      svg.addEventListener("pointercancel", () => { dragStart = null; });
+    }
+
+    drawGrid();
+    drawRoute();
+    drawMarkers();
+    buildDayList();
+    showSimpleMap();
+    initCardCarousel();
+    initControls();
+    applyView();
+    updateMapToggleLabel();
+    openTodayCard();
+    window.setTimeout(openTodayCard, 250);
+    window.setTimeout(openTodayCard, 900);
+    if (window.L) prepareLeafletMap();
+    document.addEventListener("DOMContentLoaded", prepareLeafletMap, { once: true });
+    window.addEventListener("load", prepareLeafletMap, { once: true });
+    window.addEventListener("load", autoStartVehicleTrackingIfAllowed, { once: true });
+  </script>
+</body>
+</html>

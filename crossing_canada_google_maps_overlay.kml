@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Crossing Canada Summer 2026 - Toronto to Vancouver Island</name>
+    <description><![CDATA[
+      Updated plan: depart Toronto June 26, keep Victoria / tide pools / Pacific Rim, skip Burgess Shale,
+      return to Toronto July 13 via the MS Chi-Cheemaun ferry. Driving lines use Canada-only anchor points.
+      Lines are planning anchor lines, not turn-by-turn road geometry.
+    ]]></description>
+
+    <Style id="outboundLine"><LineStyle><color>ffd16917</color><width>5</width></LineStyle></Style>
+    <Style id="returnLine"><LineStyle><color>ff1f6ad4</color><width>5</width></LineStyle></Style>
+    <Style id="ferryLine"><LineStyle><color>ffd9467d</color><width>5</width></LineStyle></Style>
+    <Style id="campMarker"><IconStyle><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/grn-circle.png</href></Icon></IconStyle></Style>
+    <Style id="hotelMarker"><IconStyle><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/blu-circle.png</href></Icon></IconStyle></Style>
+    <Style id="chargeMarker"><IconStyle><scale>.9</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/ylw-circle.png</href></Icon></IconStyle></Style>
+    <Style id="activityMarker"><IconStyle><scale>.95</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/red-stars.png</href></Icon></IconStyle></Style>
+    <Style id="ferryMarker"><IconStyle><scale>1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/purple-circle.png</href></Icon></IconStyle></Style>
+    <Style id="homeMarker"><IconStyle><scale>1.2</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/grn-blank.png</href></Icon></IconStyle></Style>
+
+    <Folder>
+      <name>Route Lines</name>
+      <Placemark>
+        <name>Outbound: Toronto to Tofino / Pacific Rim</name>
+        <description>Blue line: Toronto, Lake Superior north shore, Winnipeg, Medicine Hat, Banff/Canmore, Kamloops, Vancouver, Victoria, Pacific Rim.</description>
+        <styleUrl>#outboundLine</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -79.3832,43.6532,0
+            -80.9930,46.4917,0
+            -84.3461,46.5219,0
+            -84.7000,46.9700,0
+            -84.7740,47.9925,0
+            -86.3447,48.7553,0
+            -88.8000,48.3620,0
+            -89.2477,48.3809,0
+            -94.4890,49.7670,0
+            -97.1580,49.7920,0
+            -99.9501,49.8485,0
+            -104.6189,50.4452,0
+            -107.7972,50.2851,0
+            -110.6765,50.0405,0
+            -110.2922,49.6562,0
+            -110.6765,50.0405,0
+            -114.0719,51.0447,0
+            -115.5708,51.1784,0
+            -116.9680,51.2990,0
+            -118.1957,50.9981,0
+            -120.3273,50.6745,0
+            -120.7940,50.1120,0
+            -121.4410,49.3800,0
+            -123.1207,49.2827,0
+            -123.1300,49.0070,0
+            -123.4100,48.6890,0
+            -123.5580,48.4610,0
+            -124.8055,49.2339,0
+            -125.9060,49.1530,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Return: Tofino to Toronto via Whistler / Jasper / Manitoulin ferry</name>
+        <description>Orange line: Vancouver Island, Horseshoe Bay, Whistler/Squamish, Mount Robson/Jasper, Edmonton, Saskatoon, Winnipeg, Neys/Marathon, Manitoulin Island, Chi-Cheemaun ferry, Tobermory, Toronto.</description>
+        <styleUrl>#returnLine</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>
+            -125.9060,49.1530,0
+            -124.8055,49.2339,0
+            -123.9550,49.1910,0
+            -123.2720,49.3760,0
+            -123.1558,49.7016,0
+            -122.9540,50.1170,0
+            -120.3273,50.6745,0
+            -120.1080,51.2960,0
+            -118.5860,52.8490,0
+            -118.0814,52.8737,0
+            -113.4910,53.5020,0
+            -110.0050,53.2780,0
+            -108.2860,52.7575,0
+            -106.6702,52.1579,0
+            -102.4628,51.2139,0
+            -99.9501,49.8485,0
+            -97.1384,49.8951,0
+            -94.4890,49.7670,0
+            -92.8370,49.7833,0
+            -89.2477,48.3809,0
+            -86.6070,48.7730,0
+            -84.7740,47.9925,0
+            -84.3461,46.5219,0
+            -82.9580,46.1879,0
+            -81.7690,46.2578,0
+            -82.2630,45.9230,0
+            -82.0070,45.5560,0
+            -81.2540,44.9867,0
+            -80.5340,44.3894,0
+            -79.6903,44.3894,0
+            -79.3832,43.6532,0
+          </coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>Ferry: Tsawwassen to Swartz Bay</name>
+        <description>BC Ferries booked: Booking reference hidden. Jul 3, 2026, 10:00 Vancouver (Tsawwassen) to Victoria (Swartz Bay), arrive 11:35, prepaid, check in 30-60 minutes before departure.</description>
+        <styleUrl>#ferryLine</styleUrl>
+        <LineString><tessellate>1</tessellate><coordinates>-123.1300,49.0070,0 -123.4100,48.6890,0</coordinates></LineString>
+      </Placemark>
+      <Placemark>
+        <name>Ferry: Departure Bay to Horseshoe Bay</name>
+        <description>BC Ferries booked: Booking reference hidden. Jul 6, 2026, 13:20 Nanaimo (Departure Bay) to Vancouver (Horseshoe Bay), arrive 15:02, prepaid, check in 30-120 minutes before departure.</description>
+        <styleUrl>#ferryLine</styleUrl>
+        <LineString><tessellate>1</tessellate><coordinates>-123.9550,49.1910,0 -123.2720,49.3760,0</coordinates></LineString>
+      </Placemark>
+      <Placemark>
+        <name>Ferry: South Baymouth to Tobermory</name>
+        <description>MS Chi-Cheemaun booked, Order ID hidden. Current itinerary plans for the July 13 11:00 South Baymouth to Tobermory sailing; verify against confirmation email and check in by 10:00.</description>
+        <styleUrl>#ferryLine</styleUrl>
+        <LineString><tessellate>1</tessellate><coordinates>-82.0070,45.5560,0 -81.2540,44.9867,0</coordinates></LineString>
+      </Placemark>
+    </Folder>
+
+    <Folder>
+      <name>Overnight Stops</name>
+      <Placemark><name>Toronto - Start</name><styleUrl>#homeMarker</styleUrl><Point><coordinates>-79.3832,43.6532,0</coordinates></Point></Placemark>
+      <Placemark><name>6/26 - Pancake Bay Provincial Park / Sault Ste. Marie</name><description>Electrical campsite priority; Sault KOA or budget hotel fallback.</description><styleUrl>#campMarker</styleUrl><Point><coordinates>-84.7000,46.9700,0</coordinates></Point></Placemark>
+      <Placemark><name>6/27 - Sleeping Giant Provincial Park / Thunder Bay</name><description>Lake Superior north shore. Thunder Bay hotel fallback.</description><styleUrl>#campMarker</styleUrl><Point><coordinates>-88.8000,48.3620,0</coordinates></Point></Placemark>
+      <Placemark><name>6/28 - Comfort Inn South / Winnipeg</name><description>Booked: Comfort Inn South, Itinerary hidden. Standard Room, 2 Queen Beds, Non Smoking. Jun 28 check-in 3:00 p.m.; Jun 29 check-out 11:00 a.m. Free breakfast, free WiFi, air conditioning, laundry. Rating shown: 8.6/10 Excellent.</description><styleUrl>#hotelMarker</styleUrl><Point><coordinates>-97.1580,49.7920,0</coordinates></Point></Placemark>
+      <Placemark><name>6/29 - Cypress Hills Provincial Park / Elkwater</name><description>Booked: Alberta Parks Reservation hidden. Elkwater Loop D Site D-41, Power / Water Site, 30/15A electric + water, Camper Van/Caravan 16 ft, 3 occupants, 1 vehicle, Jun 29-30, 2026. Total paid CAD $59.00.</description><styleUrl>#campMarker</styleUrl><Point><coordinates>-110.2922,49.6562,0</coordinates></Point></Placemark>
+      <Placemark><name>6/30 - Bow River Campground / Bow Valley PP</name><description>Booked: Alberta Parks Reservation hidden. Bow River Campground Site 11, Power / Water Site, 30A electric + water, Camper Van/Caravan 16 ft + Tent, Jun 30-Jul 1, 2026. Total paid CAD $59.00. Kananaskis Conservation Pass required.</description><styleUrl>#campMarker</styleUrl><Point><coordinates>-115.3179,51.0606,0</coordinates></Point></Placemark>
+      <Placemark><name>7/1 - Quality Inn Kamloops</name><description>Booked: Quality Inn Kamloops, Itinerary hidden. Standard Room, 2 Queen Beds, Non Smoking. Jul 1 check-in 3:00 p.m.; Jul 2 check-out 11:00 a.m. Amenities shown: pool, hot tub, pet friendly, air conditioning, free breakfast, free WiFi, free self parking. Rating shown: 8.6/10 Excellent. Optional stops before/after arrival: Golden Skybridge, Giant Cedars Boardwalk if time allows, and Columbia Lookout in Kamloops.</description><styleUrl>#hotelMarker</styleUrl><Point><coordinates>-120.3719,50.6518,0</coordinates></Point></Placemark>
+      <Placemark><name>7/2 - Steveston Waterfront Hotel</name><description>Booked: Steveston Waterfront Hotel, Richmond, Itinerary hidden. Studio, Jul 2 check-in 4:00 p.m., Jul 3 check-out 11:00 a.m. Parking available, air conditioning, microwave, free WiFi. About 30 minutes driving to Tsawwassen ferry terminal for the Jul 3 10:00 BC Ferries sailing; plan to leave around 8:30 and arrive by 9:00.</description><styleUrl>#hotelMarker</styleUrl><Point><coordinates>-123.1830,49.1250,0</coordinates></Point></Placemark>
+      <Placemark><name>7/3-7/5 - Pedder Bay RV Resort</name><description>Booked: BC Ferries Booking reference hidden, Jul 3 10:00 Vancouver (Tsawwassen) to Victoria (Swartz Bay), arrive 11:35, prepaid, check in 30-60 minutes before departure. Campspot Confirmation hidden, Invoice hidden. Pedder Bay Standard 63, Van 16 ft, 30A electric + water + sewer + Wi-Fi, site guaranteed, Jul 3-5, 2026. Total paid CAD $165.06.</description><styleUrl>#campMarker</styleUrl><Point><coordinates>-123.5480,48.3360,0</coordinates></Point></Placemark>
+      <Placemark><name>7/4 - Victoria / Sooke / Botanical Beach</name><description>Tide pool day from Pedder Bay base camp. Time the visit around low tide at Port Renfrew.</description><styleUrl>#campMarker</styleUrl><Point><coordinates>-124.4230,48.5320,0</coordinates></Point></Placemark>
+      <Placemark><name>7/5 - Ucluelet Campground</name><description>Booked: Campspot Confirmation hidden, Invoice hidden. Ucluelet Campground Partial Service 26, 30A electric + water, Jul 5-6, 2026. Total paid CAD $113.05.</description><styleUrl>#hotelMarker</styleUrl><Point><coordinates>-125.9060,49.1530,0</coordinates></Point></Placemark>
+      <Placemark><name>7/6 - Pinnacle Hotel Whistler Village</name><description>BC Ferries booked: Booking reference hidden, Jul 6 13:20 Nanaimo (Departure Bay) to Vancouver (Horseshoe Bay), arrive 15:02, prepaid, check in 30-120 minutes before departure. Hotel booked: Pinnacle Hotel Whistler Village, Itinerary hidden, Deluxe Studio with 2 Queen Beds and Kitchenette, Jul 6 check-in 4:00 p.m., Jul 7 check-out 10:00 a.m.</description><styleUrl>#hotelMarker</styleUrl><Point><coordinates>-122.9573,50.1157,0</coordinates></Point></Placemark>
+      <Placemark><name>7/7 - Whistlers Campground / Jasper National Park</name><description>Booked: Parks Canada Reservation hidden. Whistlers Campground Site 27L, Small Tent, Non-Electric, Jul 7-8, 2026. Total paid CAD $50.75.</description><styleUrl>#campMarker</styleUrl><Point><coordinates>-118.0830,52.8520,0</coordinates></Point></Placemark>
+      <Placemark><name>7/8 - Argyll Plaza Hotel / Edmonton</name><description>Booked: Argyll Plaza Hotel, Itinerary hidden. 2 Queen Beds with Kitchenette. Jul 8 check-in 4:00 p.m.; Jul 9 check-out 11:00 a.m. Free continental breakfast, free WiFi, free self parking. Rating shown: 8.4/10 Very good.</description><styleUrl>#hotelMarker</styleUrl><Point><coordinates>-113.4910,53.5020,0</coordinates></Point></Placemark>
+      <Placemark><name>7/9 - Pike Lake Provincial Park</name><description>Booked: Sask Parks Reservation hidden. Site 14, Pike Lake A, Nightly Electric 15/30A, Jul 9-10, 2026. Total paid CAD $47.00. Optional Saskatoon fossil/natural history stop: University of Saskatchewan Museum of Natural Sciences.</description><styleUrl>#campMarker</styleUrl><Point><coordinates>-106.6702,52.1579,0</coordinates></Point></Placemark>
+      <Placemark><name>7/10 - Humphry Inn &amp; Suites / Downtown Winnipeg</name><description>User reported Jul 10 lodging changed to Humphry Inn &amp; Suites in downtown Winnipeg; confirmation details pending. Optional Reed Lake Viewing Tower / Reed Lake Scenic View stop requires a southern detour from the direct Saskatoon to Winnipeg route.</description><styleUrl>#hotelMarker</styleUrl><Point><coordinates>-97.1366,49.8948,0</coordinates></Point></Placemark>
+      <Placemark><name>7/11 - Neys Provincial Park / Marathon</name><description>Long eastbound push from Winnipeg so the Chi-Cheemaun ferry is feasible on July 13.</description><styleUrl>#campMarker</styleUrl><Point><coordinates>-86.6070,48.7730,0</coordinates></Point></Placemark>
+      <Placemark><name>7/12 - Buckhorn Motel / South Baymouth</name><description>Booked: Buckhorn Motel Confirmation hidden. Queen Plus Sofabed, Jul 12-13, 2026, 1 adult + 2 children. Total CAD $224.87, amount paid CAD $0.00, balance due CAD $224.87. About five minutes from the Chi-Cheemaun ferry.</description><styleUrl>#hotelMarker</styleUrl><Point><coordinates>-82.0143,45.5745,0</coordinates></Point></Placemark>
+      <Placemark><name>7/13 - Chi-Cheemaun ferry / Tobermory / Toronto - End</name><description>Booked: MS Chi-Cheemaun Order ID hidden. South Baymouth to Tobermory, July 13, 2026, recorded as 1 adult + 2 children and Model Y / passenger vehicle. Current itinerary plans for the 11:00 sailing, then drive Bruce Peninsula to Toronto; verify sailing time against confirmation email.</description><styleUrl>#homeMarker</styleUrl><Point><coordinates>-79.3832,43.6532,0</coordinates></Point></Placemark>
+    </Folder>
+
+    <Folder>
+      <name>Optional Stops Added On The Road</name>
+      <Placemark><name>University of Saskatchewan Museum of Natural Sciences</name><description>Saskatoon in-city fossil / rocks / minerals / natural history stop. Good option on Jul 9 after arriving in Saskatoon or on Jul 10 before leaving town.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-106.6320,52.1320,0</coordinates></Point></Placemark>
+      <Placemark><name>Reed Lake Viewing Tower / Reed Lake Scenic View</name><description>Salt lake / bird habitat viewpoint near Morse, Saskatchewan, along the Trans-Canada Highway. This is an optional Jul 10 southern detour, not on the direct Saskatoon to Winnipeg return route.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-107.0500,50.4160,0</coordinates></Point></Placemark>
+    </Folder>
+
+    <Folder>
+      <name>Ferry Terminals</name>
+      <Placemark><name>Tsawwassen Ferry Terminal</name><description>BC Ferries booking reference hidden: Jul 3 10:00 departure to Swartz Bay; check in 30-60 minutes before departure.</description><styleUrl>#ferryMarker</styleUrl><Point><coordinates>-123.1300,49.0070,0</coordinates></Point></Placemark>
+      <Placemark><name>Swartz Bay Ferry Terminal</name><description>BC Ferries booking reference hidden: Jul 3 11:35 arrival from Tsawwassen.</description><styleUrl>#ferryMarker</styleUrl><Point><coordinates>-123.4100,48.6890,0</coordinates></Point></Placemark>
+      <Placemark><name>Departure Bay Ferry Terminal</name><description>BC Ferries booking reference hidden: Jul 6 13:20 departure to Horseshoe Bay; check in 30-120 minutes before departure.</description><styleUrl>#ferryMarker</styleUrl><Point><coordinates>-123.9550,49.1910,0</coordinates></Point></Placemark>
+      <Placemark><name>Horseshoe Bay Ferry Terminal</name><description>BC Ferries booking reference hidden: Jul 6 15:02 arrival from Departure Bay.</description><styleUrl>#ferryMarker</styleUrl><Point><coordinates>-123.2720,49.3760,0</coordinates></Point></Placemark>
+      <Placemark><name>South Baymouth Ferry Terminal</name><description>MS Chi-Cheemaun booked, Order ID hidden. Current itinerary plans for 11:00 departure; arrive by 10:00 and verify against confirmation email.</description><styleUrl>#ferryMarker</styleUrl><Point><coordinates>-82.0070,45.5560,0</coordinates></Point></Placemark>
+      <Placemark><name>Tobermory Ferry Terminal</name><styleUrl>#ferryMarker</styleUrl><Point><coordinates>-81.2540,44.9867,0</coordinates></Point></Placemark>
+    </Folder>
+
+    <Folder>
+      <name>Charging Anchor Points</name>
+      <Placemark><name>Sudbury</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-80.9930,46.4917,0</coordinates></Point></Placemark>
+      <Placemark><name>Sault Ste. Marie</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-84.3461,46.5219,0</coordinates></Point></Placemark>
+      <Placemark><name>Wawa</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-84.7730,47.9930,0</coordinates></Point></Placemark>
+      <Placemark><name>Marathon</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-86.3660,48.7500,0</coordinates></Point></Placemark>
+      <Placemark><name>Thunder Bay</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-89.2477,48.3809,0</coordinates></Point></Placemark>
+      <Placemark><name>Kenora</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-94.4890,49.7670,0</coordinates></Point></Placemark>
+      <Placemark><name>Winnipeg</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-97.1384,49.8951,0</coordinates></Point></Placemark>
+      <Placemark><name>Regina</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-104.6189,50.4452,0</coordinates></Point></Placemark>
+      <Placemark><name>Swift Current</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-107.7972,50.2851,0</coordinates></Point></Placemark>
+      <Placemark><name>Medicine Hat</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-110.6765,50.0405,0</coordinates></Point></Placemark>
+      <Placemark><name>Calgary / Canmore</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-115.3590,51.0890,0</coordinates></Point></Placemark>
+      <Placemark><name>Golden</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-116.9631,51.2961,0</coordinates></Point></Placemark>
+      <Placemark><name>Revelstoke</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-118.1957,50.9981,0</coordinates></Point></Placemark>
+      <Placemark><name>Kamloops</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-120.3273,50.6745,0</coordinates></Point></Placemark>
+      <Placemark><name>Surrey / Tsawwassen</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-122.8011,49.1044,0</coordinates></Point></Placemark>
+      <Placemark><name>Victoria</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-123.3656,48.4284,0</coordinates></Point></Placemark>
+      <Placemark><name>Nanaimo</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-123.9401,49.1659,0</coordinates></Point></Placemark>
+      <Placemark><name>Port Alberni</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-124.8055,49.2339,0</coordinates></Point></Placemark>
+      <Placemark><name>Squamish / Whistler</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-123.1558,49.7016,0</coordinates></Point></Placemark>
+      <Placemark><name>Valemount / Jasper Corridor</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-119.2643,52.8312,0</coordinates></Point></Placemark>
+      <Placemark><name>Edmonton</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-113.4938,53.5461,0</coordinates></Point></Placemark>
+      <Placemark><name>Lloydminster</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-110.0050,53.2780,0</coordinates></Point></Placemark>
+      <Placemark><name>North Battleford</name><styleUrl>#chargeMarker</styleUrl><Point><coordinates>-108.2861,52.7575,0</coordinates></Point></Placemark>
+    </Folder>
+
+    <Folder>
+      <name>Hiking / Tide Pool Ideas</name>
+      <Placemark><name>Nokomis / Orphan Lake Trails</name><description>Lake Superior Provincial Park. Moderate short hike options.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-84.7900,47.3360,0</coordinates></Point></Placemark>
+      <Placemark><name>Sea Lion Trail</name><description>Sleeping Giant area. Good short-to-moderate option.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-88.8250,48.3330,0</coordinates></Point></Placemark>
+      <Placemark><name>Johnston Canyon / Tunnel Mountain</name><description>Banff classics. Start early for parking.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-115.8390,51.2450,0</coordinates></Point></Placemark>
+      <Placemark><name>Golden Skybridge</name><description>July 1 optional Canada Day stop near Golden: suspension bridges and family adventure activities. Plan 1.5-2 hours if you stop.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-116.9570,51.3020,0</coordinates></Point></Placemark>
+      <Placemark><name>Columbia Lookout</name><description>Optional short viewpoint in Kamloops after arrival on July 1; good for city / valley sunset if time and energy allow.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-120.3600,50.6740,0</coordinates></Point></Placemark>
+      <Placemark><name>Giant Cedars Boardwalk</name><description>Mount Revelstoke National Park low-elevation old-growth cedar/hemlock boardwalk. July 1 optional stop only if time and energy allow.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-118.1440,51.2370,0</coordinates></Point></Placemark>
+      <Placemark><name>East Sooke Coast Trail Short Section</name><description>Beautiful coast walking; turn around before it gets too long.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-123.7010,48.3290,0</coordinates></Point></Placemark>
+      <Placemark><name>Botanical Beach Tide Pools</name><description>Go near low tide and do not collect marine life.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-124.4230,48.5320,0</coordinates></Point></Placemark>
+      <Placemark><name>Long Beach / Rainforest Trail</name><description>Pacific Rim core activity area.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-125.6880,49.0510,0</coordinates></Point></Placemark>
+      <Placemark><name>Wild Pacific Trail</name><description>Ucluelet. Reliable coastal walk with flexible distance.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-125.5460,48.9410,0</coordinates></Point></Placemark>
+      <Placemark><name>Mount Robson Viewpoint / Berg Lake Approach</name><description>Short section only; do not attempt the full long route on this schedule.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-118.5860,52.8490,0</coordinates></Point></Placemark>
+      <Placemark><name>Athabasca Falls</name><description>Short Jasper stop before driving to Edmonton.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-117.8840,52.6640,0</coordinates></Point></Placemark>
+      <Placemark><name>Providence Bay Beach</name><description>Easy Manitoulin sunset stop before the next morning ferry.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-82.2670,45.6750,0</coordinates></Point></Placemark>
+      <Placemark><name>MS Chi-Cheemaun Ferry Deck</name><description>July 13 ceremonial return across Georgian Bay.</description><styleUrl>#activityMarker</styleUrl><Point><coordinates>-81.6300,45.2500,0</coordinates></Point></Placemark>
+    </Folder>
+  </Document>
+</kml>
